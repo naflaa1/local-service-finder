@@ -1,0 +1,41 @@
+{% load static %}
+
+<div class="category-vertical-list" data-aos="fade-up">
+    <div class="category-list-header">
+        <h5>Service Categories</h5>
+    </div>
+    
+    <div class="category-list-items">
+        {% for cat in categories %}
+            <a href="{% url 'service_list' %}?category={{ cat.name }}" class="category-list-item {% if cat.name == selected_category %}active{% endif %}">
+                <span class="category-item-icon">
+                    {% if cat.name == "Plumber" %}
+                        <i class="bi bi-droplet-fill"></i>
+                    {% elif cat.name == "Electrician" %}
+                        <i class="bi bi-lightning-charge-fill"></i>
+                    {% elif cat.name == "Tutor" %}
+                        <i class="bi bi-book-fill"></i>
+                    {% elif cat.name == "Carpenter" %}
+                        <i class="bi bi-hammer"></i>
+                    {% elif cat.name == "Painter" %}
+                        <i class="bi bi-brush-fill"></i>
+                    {% elif cat.name == "Cleaner" %}
+                        <i class="bi bi-stars"></i>
+                    {% elif cat.name == "Mechanic" %}
+                        <i class="bi bi-car-front-fill"></i>
+                    {% elif cat.name == "Gardener" %}
+                        <i class="bi bi-flower1"></i>
+                    {% else %}
+                        <i class="bi bi-briefcase-fill"></i>
+                    {% endif %}
+                </span>
+                <span class="category-item-text">{{ cat.name }}</span>
+                <i class="bi bi-chevron-right ms-auto item-arrow"></i>
+            </a>
+        {% empty %}
+            <div class="p-3 text-center text-muted">
+                <small>No categories found.</small>
+            </div>
+        {% endfor %}
+    </div>
+</div>

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Book {{ provider.user.get_full_name|default:provider.user.username }} – LocalServiceFinder{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card" data-aos="fade-up">
+        <h2>Book Service</h2>
+        <p class="auth-subtitle"> <strong>{{ provider.user.get_full_name|default:provider.user.username }}</strong> — {{ provider.category.name }}</p>
+
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="{{ form.name.id_for_label }}">Name</label>
+                {{ form.name }}
+                {% if form.name.errors %}
+                    <div class="form-error">{{ form.name.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.address.id_for_label }}">Address</label>
+                {{ form.address }}
+                {% if form.address.errors %}
+                    <div class="form-error">{{ form.address.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.date_time.id_for_label }}">Date & Time</label>
+                {{ form.date_time }}
+                {% if form.date_time.errors %}
+                    <div class="form-error">{{ form.date_time.errors }}</div>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn-primary" style="width:100%;margin-top:16px;">Confirm</button>
+
+        </form>
+        <a href="{% url 'service_detail' provider.pk %}" style="display:block;text-align:center;margin-top:16px;color:var(--text-light);font-size:14px;">← Back to provider</a>
+    </div>
+</div>
+{% endblock %}

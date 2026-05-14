@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pip install:*)",
+      "Bash(python manage.py makemigrations accounts services bookings reviews)"
+    ]
+  }
+}

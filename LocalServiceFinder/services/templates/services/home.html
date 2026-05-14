@@ -1,0 +1,356 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}LocalServiceFinder – Find Trusted Services Near You{% endblock %}
+
+{% block content %}
+
+<!-- ═══ Hero ═══ -->
+<section class="hero">
+    <div class="hero-content" data-aos="fade-up">
+        <h1>Professional Services, Simplified.</h1>
+        <p>
+            The enterprise-grade platform to find, book, and manage local services with confidence.
+        </p>
+
+        <form action="{% url 'service_list' %}" method="get" class="hero-search glass">
+            <input
+                type="text"
+                name="location"
+                placeholder="Where do you need help?"
+                value="{{ selected_location|default:'' }}"
+            >
+
+            <select name="category">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                    <option value="{{ cat.name }}"
+                        {% if cat.name == selected_category %}selected{% endif %}>
+                        {{ cat.name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit" class="btn-primary">
+                <i class="bi bi-search"></i> Search
+            </button>
+        </form>
+    </div>
+</section>
+
+<!-- ═══ Trusted By ═══ -->
+<section class="trusted-by">
+    <div class="trusted-logos">
+
+    </div>
+</section>
+
+<!-- ═══ Stats Section ═══ -->
+<section class="stats-section">
+    <div class="stats-container">
+        <div class="stats-header" data-aos="fade-up" style="text-align: center;">
+            <h2>A Track Record You Can Trust</h2>
+            <p>Experience reliability like never before.</p>
+        </div>
+        <div class="stats-grid">
+            <div class="stat-item" data-aos="fade-up">
+                <div class="stat-icon">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ total_providers }}<span class="stat-plus">+</span></h3>
+                    <p>Verified Professionals</p>
+                </div>
+            </div>
+            <div class="stat-item" data-aos="fade-up" data-aos-delay="100">
+                <div class="stat-icon">
+                    <i class="bi bi-briefcase"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ tasks_done }}<span class="stat-plus">+</span></h3>
+                    <p>Tasks Completed</p>
+                </div>
+            </div>
+            <div class="stat-item" data-aos="fade-up" data-aos-delay="200">
+                <div class="stat-icon">
+                    <i class="bi bi-star-fill"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ avg_rating|floatformat:1 }}<span class="stat-unit">/5</span></h3>
+                    <p>Average Rating</p>
+                </div>
+            </div>
+            <div class="stat-item" data-aos="fade-up" data-aos-delay="300">
+                <div class="stat-icon">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>24<span class="stat-unit">/7</span></h3>
+                    <p>Customer Support</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ Categories ═══ -->
+<section class="categories-section">
+    <div class="section-title" data-aos="fade-up">
+        <h2>Explore Categories</h2>
+        <p>Find the right professional for any job</p>
+    </div>
+
+    <div style="max-width: 520px; margin: 0 auto;">
+        {% include "category_list.html" %}
+    </div>
+
+</section>
+
+<!-- ═══ Popular Locations ═══ -->
+<section class="locations-section">
+    <div class="section-title" data-aos="fade-up">
+        <h2>Popular Locations</h2>
+        <p>Explore top services in your neighborhood</p>
+    </div>
+
+    <div class="tailwind-locations" role="list" aria-label="Popular locations">
+        <a href="{% url 'service_list' %}?location=Kannur" class="location-card-tw" role="listitem" data-aos="fade-up">
+            <div class="location-card-tw-icon" aria-hidden="true">
+                <i class="bi bi-geo-alt-fill"></i>
+            </div>
+            <h4 class="location-card-tw-title">Kannur</h4>
+            <p class="location-card-tw-count">20+ Providers</p>
+        </a>
+
+        <a href="{% url 'service_list' %}?location=Kuthuparamba" class="location-card-tw" role="listitem" data-aos="fade-up" data-aos-delay="50">
+            <div class="location-card-tw-icon" aria-hidden="true">
+                <i class="bi bi-geo-alt-fill"></i>
+            </div>
+            <h4 class="location-card-tw-title">Kuthuparamba</h4>
+            <p class="location-card-tw-count">20+ Providers</p>
+        </a>
+
+        <a href="{% url 'service_list' %}?location=Thalassery" class="location-card-tw" role="listitem" data-aos="fade-up" data-aos-delay="100">
+            <div class="location-card-tw-icon" aria-hidden="true">
+                <i class="bi bi-geo-alt-fill"></i>
+            </div>
+            <h4 class="location-card-tw-title">Thalassery</h4>
+            <p class="location-card-tw-count">20+ Providers</p>
+        </a>
+
+        <a href="{% url 'service_list' %}?location=Chakkarakal" class="location-card-tw" role="listitem" data-aos="fade-up" data-aos-delay="150">
+            <div class="location-card-tw-icon" aria-hidden="true">
+                <i class="bi bi-geo-alt-fill"></i>
+            </div>
+            <h4 class="location-card-tw-title">Chakkarakal</h4>
+            <p class="location-card-tw-count">20+ Providers</p>
+        </a>
+
+        <a href="{% url 'service_list' %}?location=Mattannur" class="location-card-tw" role="listitem" data-aos="fade-up" data-aos-delay="200">
+            <div class="location-card-tw-icon" aria-hidden="true">
+                <i class="bi bi-geo-alt-fill"></i>
+            </div>
+            <h4 class="location-card-tw-title">Mattannur</h4>
+            <p class="location-card-tw-count">20+ Providers</p>
+        </a>
+
+        <a href="{% url 'service_list' %}?location=Iritti" class="location-card-tw" role="listitem" data-aos="fade-up" data-aos-delay="250">
+            <div class="location-card-tw-icon" aria-hidden="true">
+                <i class="bi bi-geo-alt-fill"></i>
+            </div>
+            <h4 class="location-card-tw-title">Iritti</h4>
+            <p class="location-card-tw-count">20+ Providers</p>
+        </a>
+
+        <a href="{% url 'service_list' %}?location=Payyannur" class="location-card-tw" role="listitem" data-aos="fade-up" data-aos-delay="300">
+            <div class="location-card-tw-icon" aria-hidden="true">
+                <i class="bi bi-geo-alt-fill"></i>
+            </div>
+            <h4 class="location-card-tw-title">Payyannur</h4>
+            <p class="location-card-tw-count">20+ Providers</p>
+        </a>
+    </div>
+</section>
+
+
+<!-- ═══ How It Works ═══ -->
+<section class="how-it-works-modern">
+    <div class="how-it-works-header" data-aos="fade-up">
+        <h2 class="how-it-works-title">How It Works</h2>
+        <p class="how-it-works-subtitle">Three simple steps to get things done</p>
+    </div>
+
+    <div class="how-it-works-steps" role="list" aria-label="How it works steps">
+        <div class="how-it-works-step" role="listitem" data-aos="fade-up">
+            <div class="how-it-works-step-inner">
+                <div class="how-it-works-step-num" aria-hidden="true">1</div>
+                <div class="how-it-works-step-icon" aria-hidden="true">
+                    <i class="bi bi-search"></i>
+                </div>
+                <h4 class="how-it-works-step-title">Search</h4>
+                <p class="how-it-works-step-desc">Enter your location and the service you need.</p>
+            </div>
+        </div>
+
+        <div class="how-it-works-step" role="listitem" data-aos="fade-up" data-aos-delay="100">
+            <div class="how-it-works-step-inner">
+                <div class="how-it-works-step-num" aria-hidden="true">2</div>
+                <div class="how-it-works-step-icon" aria-hidden="true">
+                    <i class="bi bi-star-fill"></i>
+                </div>
+                <h4 class="how-it-works-step-title">Compare</h4>
+                <p class="how-it-works-step-desc">Check reviews and compare providers.</p>
+            </div>
+        </div>
+
+        <div class="how-it-works-step" role="listitem" data-aos="fade-up" data-aos-delay="200">
+            <div class="how-it-works-step-inner">
+                <div class="how-it-works-step-num" aria-hidden="true">3</div>
+                <div class="how-it-works-step-icon" aria-hidden="true">
+                    <i class="bi bi-check2-circle"></i>
+                </div>
+                <h4 class="how-it-works-step-title">Book</h4>
+                <p class="how-it-works-step-desc">Book instantly with just a few clicks.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ═══ Features ═══ -->
+<section class="features-section">
+    <div class="section-title" data-aos="fade-up">
+        <h2>Why Choose Us</h2>
+        <p>The smarter way to find and book local services</p>
+    </div>
+
+    <div class="features-grid">
+        <div class="feature-card" data-aos="fade-up">
+            <div class="feature-icon"><i class="bi bi-shield-check"></i></div>
+            <h4>Verified Professionals</h4>
+            <p>Every provider is identity-verified and background-checked so you can book with total confidence.</p>
+        </div>
+
+        <div class="feature-card" data-aos="fade-up" data-aos-delay="100">
+            <div class="feature-icon"><i class="bi bi-star-fill"></i></div>
+            <h4>Trusted Reviews</h4>
+            <p>Read honest feedback from real customers to pick the perfect expert for your needs.</p>
+        </div>
+
+        <div class="feature-card" data-aos="fade-up" data-aos-delay="200">
+            <div class="feature-icon"><i class="bi bi-lightning-charge-fill"></i></div>
+            <h4>Instant Booking</h4>
+            <p>Skip the back-and-forth. Send a booking request and get confirmed in minutes, not days.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ Featured Providers ═══ -->
+<section class="providers-section">
+    <div class="section-title" data-aos="fade-up">
+        <h2>Featured Professionals</h2>
+        <p>Top-rated experts ready to help you</p>
+    </div>
+
+    <div class="providers-grid">
+        {% for p in featured_providers %}
+            <div class="provider-card" data-aos="fade-up">
+
+                <div class="provider-top">
+                    <div class="provider-name">
+                        {{ p.user.get_full_name|default:p.user.username }}
+                    </div>
+                    <span class="provider-category">
+                        {{ p.category.name }}
+                    </span>
+                </div>
+
+                <div class="provider-location">
+                    <i class="bi bi-geo-alt"></i>
+                    {{ p.location|default:"Location not specified" }}
+                </div>
+
+                <div class="provider-desc">
+                    {{ p.description|truncatewords:20 }}
+                </div>
+
+                <div class="provider-meta">
+                    <div>
+                        {% if p.avg_rating %}
+                            ⭐ {{ p.avg_rating|floatformat:1 }}
+                        {% else %}
+                            <span class="text-muted">No reviews</span>
+                        {% endif %}
+                    </div>
+
+                    <a href="{% url 'service_detail' p.pk %}" class="btn-book">
+                        View Profile
+                    </a>
+                </div>
+
+            </div>
+        {% empty %}
+            <p class="empty-message">No providers available yet.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- ═══ Testimonials ═══ -->
+<section class="testimonials-section">
+    <div class="section-title" data-aos="fade-up">
+        <h2>What Our Users Say</h2>
+        <p>Real stories from happy customers and providers</p>
+    </div>
+
+    <div class="testimonial-grid">
+        <div class="testimonial-card" data-aos="fade-up">
+            <div class="testimonial-text">"I found an amazing plumber within 10 minutes. The booking process was seamless and the work was top-notch. Highly recommend LocalServiceFinder!"</div>
+            <div class="testimonial-author">
+                <div class="author-avatar">JD</div>
+                <div class="author-info">
+                    <h5>Jane Doe</h5>
+                    <p>Homeowner in Austin</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="testimonial-card" data-aos="fade-up" data-aos-delay="100">
+            <div class="testimonial-text">"As a tutor, this platform has doubled my client base. The review system helps build trust, and I love how easy it is to manage bookings."</div>
+            <div class="testimonial-author">
+                <div class="author-avatar">MS</div>
+                <div class="author-info">
+                    <h5>Mark Smith</h5>
+                    <p>Math Tutor</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="testimonial-card" data-aos="fade-up" data-aos-delay="200">
+            <div class="testimonial-text">"The verification process gave me peace of mind. I knew exactly who was coming to my home, and the ratings were spot on."</div>
+            <div class="testimonial-author">
+                <div class="author-avatar">AL</div>
+                <div class="author-info">
+                    <h5>Amanda Lee</h5>
+                    <p>Small Business Owner</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ Newsletter ═══ -->
+<section class="newsletter-section">
+    <div class="newsletter-content" data-aos="fade-up">
+        <h2>Stay in the Loop</h2>
+        <p>Get updates on new services and exclusive offers.</p>
+
+        <form id="newsletterForm" class="newsletter-form" method="post" action="#">
+            <input type="email" placeholder="Enter your email" required>
+            <button type="submit" class="btn-primary">Subscribe</button>
+        </form>
+        <p id="newsletterMessage" class="newsletter-message"></p>
+    </div>
+</section>
+
+{% endblock %}
+

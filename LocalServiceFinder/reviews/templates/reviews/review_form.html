@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Review {{ provider.user.get_full_name|default:provider.user.username }}{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card" data-aos="fade-up">
+        <h2>Write a Review</h2>
+        <p class="auth-subtitle">for <strong>{{ provider.user.get_full_name|default:provider.user.username }}</strong> — {{ provider.category.name }}</p>
+
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="{{ form.rating.id_for_label }}">Rating (1–5)</label>
+                {{ form.rating }}
+                {% if form.rating.errors %}<div class="form-error">{{ form.rating.errors }}</div>{% endif %}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.comment.id_for_label }}">Comment</label>
+                {{ form.comment }}
+                {% if form.comment.errors %}<div class="form-error">{{ form.comment.errors }}</div>{% endif %}
+            </div>
+            <button type="submit" class="btn-primary" style="width:100%;margin-top:16px;">Submit Review</button>
+        </form>
+        <a href="{% url 'service_detail' provider.pk %}" style="display:block;text-align:center;margin-top:12px;color:var(--text-light);font-size:14px;">← Cancel</a>
+    </div>
+</div>
+{% endblock %}

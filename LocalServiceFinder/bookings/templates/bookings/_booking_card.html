@@ -1,0 +1,72 @@
+<div class="booking-card">
+  <div class="booking-card-top">
+    <div class="provider-avatar">
+      {% if provider_image_url %}
+        <img src="{{ provider_image_url }}" alt="{{ booking.service_provider.user.get_full_name }}">
+      {% else %}
+        <div class="avatar-fallback">{{ booking.service_provider.user.username|first|upper }}</div>
+      {% endif %}
+    </div>
+    
+    <div class="booking-main">
+      <div class="booking-title-row">
+        <div>
+          <h3 class="booking-service">{{ booking.service_provider.category.name }}</h3>
+          <div class="booking-provider">
+            <i class="bi bi-person-badge"></i>
+            {{ booking.service_provider.user.get_full_name|default:booking.service_provider.user.username }}
+          </div>
+        </div>
+        <div class="booking-badge-wrap">
+          <span class="status-badge status-{{ booking.status|lower }}">
+            {{ booking.status }}
+          </span>
+        </div>
+      </div>
+
+      <div class="booking-meta-grid">
+        <div class="meta-item">
+          <div class="meta-label"><i class="bi bi-calendar3"></i> Date & Time</div>
+          <div class="meta-value">{{ booking.date_time|date:"D, M d, Y" }}</div>
+          <div class="meta-sub">{{ booking.date_time|date:"h:i A" }}</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label"><i class="bi bi-geo-alt"></i> Location</div>
+          <div class="meta-value">{{ booking.city }}</div>
+          <div class="meta-sub">{{ booking.pincode }}</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label"><i class="bi bi-currency-rupee"></i> Total Price</div>
+          <div class="meta-value">₹{{ booking.total_amount }}</div>
+          <div class="meta-sub">{{ booking.duration_hours }} hour(s)</div>
+        </div>
+      </div>
+
+      {% if booking.special_instructions %}
+        <div class="booking-instructions">
+          <i class="bi bi-info-circle"></i>
+          <div>{{ booking.special_instructions|truncatewords:20 }}</div>
+        </div>
+      {% endif %}
+
+      <div class="booking-actions">
+        <a href="{% url 'service_detail' booking.service_provider.pk %}" class="btn-ghost">
+          View Provider
+        </a>
+        {% if can_cancel %}
+          <form method="post" action="{% url 'cancel_booking' booking.pk %}" style="margin:0;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return confirm('Are you sure you want to cancel this booking?')">
+              Cancel Booking
+            </button>
+          </form>
+        {% endif %}
+        {% if can_leave_review %}
+           <a href="{% url 'create_review' booking.service_provider.pk %}" class="btn btn-primary btn-sm">
+             Leave Review
+           </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,1057 @@
+{% extends "base.html" %}
+{% block title %}Checkout – LocalServiceFinder{% endblock %}
+
+{% block content %}
+<div class="checkout-wrapper">
+  <div class="checkout-header">
+    <h1>Book Service</h1>
+    <p class="checkout-subtitle">
+      <strong>{{ provider.user.get_full_name|default:provider.user.username }}</strong> • {{ provider.category.name }}
+    </p>
+  </div>
+
+  <div class="checkout-layout">
+    <!-- LEFT: Form -->
+    <div class="checkout-form-section">
+      <form method="post" id="bookingForm">
+        {% csrf_token %}
+
+        <!-- Your Name -->
+        <div class="form-group">
+          <label for="{{ form.name.id_for_label }}" class="form-label">Your name</label>
+          {{ form.name }}
+          {% if form.name.errors %}
+          <div class="form-error">{{ form.name.errors }}</div>
+          {% endif %}
+        </div>
+
+        <!-- Date & Time -->
+        <div class="form-group">
+          <label for="{{ form.date_time.id_for_label }}" class="form-label">Date & Time</label>
+          {{ form.date_time }}
+          <div class="form-readonly" id="dateTimeReadable"></div>
+          {% if form.date_time.errors %}
+          <div class="form-error">{{ form.date_time.errors }}</div>
+          {% endif %}
+        </div>
+
+        <!-- Service Address -->
+        <div class="form-group">
+          <label class="form-label">Service Address</label>
+          <div class="address-grid">
+            <div>
+              <label for="{{ form.street.id_for_label }}" class="form-label sr-only">Street</label>
+              {{ form.street }}
+              {% if form.street.errors %}<div class="form-error">{{ form.street.errors }}</div>{% endif %}
+            </div>
+            <div>
+              <label for="{{ form.city.id_for_label }}" class="form-label sr-only">City</label>
+              {{ form.city }}
+              {% if form.city.errors %}<div class="form-error">{{ form.city.errors }}</div>{% endif %}
+            </div>
+          </div>
+          <div style="margin-top: 12px;">
+            {{ form.pincode }}
+            {% if form.pincode.errors %}<div class="form-error">{{ form.pincode.errors }}</div>{% endif %}
+          </div>
+        </div>
+
+        <!-- Duration -->
+        <div class="form-group">
+          <label for="{{ form.duration_hours.id_for_label }}" class="form-label">Duration (Hours)</label>
+          {{ form.duration_hours }}
+          {% if form.duration_hours.errors %}
+          <div class="form-error">{{ form.duration_hours.errors }}</div>
+          {% endif %}
+        </div>
+
+        <!-- Special Instructions -->
+        <div class="form-group">
+          <label for="{{ form.special_instructions.id_for_label }}" class="form-label">Special Instructions</label>
+          {{ form.special_instructions }}
+          {% if form.special_instructions.errors %}
+          <div class="form-error">{{ form.special_instructions.errors }}</div>
+          {% endif %}
+        </div>
+
+        <!-- Payment Method -->
+        <div class="form-group">
+          <label class="form-label">Payment Method</label>
+
+          <div class="payment-options" id="paymentOptions">
+            <!-- UPI -->
+            <label class="payment-option" data-method="upi">
+              <input type="radio" name="payment_method" value="upi" id="payment_upi">
+              <div class="payment-content">
+                <div class="payment-icon">
+                  <svg viewBox="0 0 24 24" width="28" height="28">
+                    <path fill="#6C47FF"
+                      d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
+                    <path fill="#6C47FF"
+                      d="M12 6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm0 10c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4z" />
+                    <path fill="#6C47FF" d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4z" />
+                  </svg>
+                </div>
+                <div class="payment-text">
+                  <strong>UPI Payment</strong>
+                  <small>Pay via GPay, PhonePe, Paytm & more</small>
+                </div>
+                <div class="payment-check"><i class="bi bi-check-circle-fill"></i></div>
+              </div>
+            </label>
+
+            <!-- UPI App Buttons (shown when UPI is selected) -->
+            <div class="payment-details upi-details" id="upiDetails">
+              <div class="upi-name-field">
+                <label class="form-label">Name</label>
+                <input type="text" class="form-input" id="upiName" placeholder="Enter your name for payment">
+              </div>
+              <div class="upi-id-field">
+                <label class="form-label">UPI ID</label>
+                <input type="text" class="form-input" id="upiIdInput" placeholder="yourname@upi">
+              </div>
+              <div class="upi-billing-section">
+                <label class="form-label">Billing Address</label>
+                <div class="billing-country">
+                  <label class="billing-label">Country/Region</label>
+                  <input type="text" class="form-input" value="India" readonly>
+                </div>
+                <div class="billing-address">
+                  <label class="billing-label">Address</label>
+                  <input type="text" class="form-input" id="upiAddress" placeholder="Enter your address">
+                </div>
+              </div>
+              <p class="upi-note">
+                Complete your booking to proceed with UPI payment.
+              </p>
+            </div>
+
+            <!-- Net Banking -->
+            <label class="payment-option" data-method="netbanking">
+              <input type="radio" name="payment_method" value="netbanking" id="payment_netbanking">
+              <div class="payment-content">
+                <div class="payment-icon">🏦</div>
+                <div class="payment-text">
+                  <strong>Net Banking</strong>
+                  <small>Pay directly from your bank account</small>
+                </div>
+                <div class="payment-check"><i class="bi bi-check-circle-fill"></i></div>
+              </div>
+            </label>
+
+            <!-- Bank Selection -->
+            <div class="payment-details bank-details" id="bankDetails">
+              <div class="bank-search">
+                <input type="text" id="bankSearch" placeholder="Search bank..." class="form-input">
+              </div>
+              <div class="bank-grid" id="bankGrid"></div>
+            </div>
+
+            <!-- Cash Option -->
+            <label class="payment-option" data-method="cash">
+              <input type="radio" name="payment_method" value="cash" id="payment_cash">
+              <div class="payment-content">
+                <div class="payment-icon">💵</div>
+                <div class="payment-text">
+                  <strong>Cash after Service</strong>
+                  <small>Pay directly to provider</small>
+                </div>
+                <div class="payment-check"><i class="bi bi-check-circle-fill"></i></div>
+              </div>
+            </label>
+          </div>
+
+          {% if form.payment_method.errors %}
+          <div class="form-error">{{ form.payment_method.errors }}</div>
+          {% endif %}
+        </div>
+
+        <!-- Status Message -->
+        <div id="bookingStatus" class="booking-status" aria-live="polite"></div>
+
+        <!-- Confirm Button -->
+        <button type="submit" class="btn-confirm" id="confirmBtn">
+          <span id="btnText">Confirm Booking</span>
+          <span id="btnLoader" class="btn-loader" style="display:none;">
+            <i class="bi bi-arrow-repeat spin"></i>
+          </span>
+        </button>
+
+        <a href="{% url 'service_detail' provider.pk %}" class="back-link">← Back to provider</a>
+      </form>
+    </div>
+
+    <!-- RIGHT: Booking Summary Sidebar -->
+    <aside class="checkout-sidebar">
+      <div class="summary-card">
+        <div class="summary-header">
+          <h3>Booking Summary</h3>
+        </div>
+
+        <div class="summary-provider">
+          <div class="provider-avatar">
+            {{ provider.user.first_name|default:provider.user.username|slice:":1"|upper }}
+          </div>
+          <div class="provider-info">
+            <strong>{{ provider.user.get_full_name|default:provider.user.username }}</strong>
+            <span>{{ provider.category.name }}</span>
+          </div>
+        </div>
+
+        <div class="summary-details">
+          <div class="summary-row">
+            <span>Price / hour</span>
+            <strong>₹<span id="summaryPrice">{{ provider.price_per_hour|default:500 }}</span></strong>
+          </div>
+          <div class="summary-row">
+            <span>Duration</span>
+            <strong><span id="summaryDuration">{{ form.duration_hours.value|default:1 }}</span> hour(s)</strong>
+          </div>
+          <div class="summary-row total">
+            <span>Total Amount</span>
+            <strong>₹<span id="summaryTotal">0</span></strong>
+          </div>
+        </div>
+
+        <div class="summary-secure">
+          <i class="bi bi-shield-check"></i>
+          <div>
+            <strong>Secure booking</strong>
+            <small>Your payment is protected</small>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+  // DOM Elements
+  const form = document.getElementById('bookingForm');
+  const paymentOptions = document.querySelectorAll('.payment-option');
+  const qrDetails = document.getElementById('qrDetails');
+
+  const dateInput = document.getElementById('{{ form.date_time.id_for_label }}');
+  const durationInput = document.getElementById('{{ form.duration_hours.id_for_label }}');
+  const summaryPrice = document.getElementById('summaryPrice');
+  const summaryDuration = document.getElementById('summaryDuration');
+  const summaryTotal = document.getElementById('summaryTotal');
+
+  const confirmBtn = document.getElementById('confirmBtn');
+  const btnText = document.getElementById('btnText');
+  const btnLoader = document.getElementById('btnLoader');
+  const statusEl = document.getElementById('bookingStatus');
+
+  // Required fields
+  const requiredIds = [
+    '{{ form.name.id_for_label }}',
+    '{{ form.date_time.id_for_label }}',
+    '{{ form.street.id_for_label }}',
+    '{{ form.city.id_for_label }}',
+    '{{ form.pincode.id_for_label }}'
+  ];
+
+  // UPI payment configuration
+  // Banks list for Net Banking
+  const BANKS = [
+    { code: 'SBI', name: 'State Bank of India' },
+    { code: 'HDFC', name: 'HDFC Bank' },
+    { code: 'ICICI', name: 'ICICI Bank' },
+    { code: 'AXIS', name: 'Axis Bank' },
+    { code: 'KOTAK', name: 'Kotak Mahindra' },
+    { code: 'PNB', name: 'Punjab National Bank' },
+    { code: 'BOB', name: 'Bank of Baroda' },
+    { code: 'YES', name: 'Yes Bank' },
+    { code: 'IDIB', name: 'Indian Bank' },
+    { code: 'UNION', name: 'Union Bank of India' },
+    { code: 'CANARA', name: 'Canara Bank' },
+    { code: 'SYND', name: 'Syndicate Bank' }
+  ];
+
+  // Generate UPI payment URL
+  // Toggle manual address input
+  function toggleManualAddress(event) {
+    event.preventDefault();
+    const addressInput = document.getElementById('upiAddress');
+    if (addressInput) {
+      addressInput.readOnly = !addressInput.readOnly;
+      addressInput.style.backgroundColor = addressInput.readOnly ? '#f3f4f6' : '#fff';
+      event.target.textContent = addressInput.readOnly ? 'Enter address manually' : 'Use saved address';
+    }
+  }
+
+  // Payment option selection
+  function updatePaymentSelection() {
+    paymentOptions.forEach(option => {
+      const radio = option.querySelector('input[type="radio"]');
+      if (radio.checked) {
+        option.classList.add('active');
+      } else {
+        option.classList.remove('active');
+      }
+    });
+
+    // Show/hide payment details
+    const selectedMethod = document.querySelector('input[name="payment_method"]:checked')?.value;
+    const upiDetailsEl = document.getElementById('upiDetails');
+    const bankDetailsEl = document.getElementById('bankDetails');
+
+    if (upiDetailsEl) upiDetailsEl.classList.remove('active');
+    if (bankDetailsEl) bankDetailsEl.classList.remove('active');
+
+    if (selectedMethod === 'upi') {
+      if (upiDetailsEl) upiDetailsEl.classList.add('active');
+    } else if (selectedMethod === 'netbanking') {
+      if (bankDetailsEl) bankDetailsEl.classList.add('active');
+    }
+  }
+
+  // Add click handlers for entire option boxes
+  paymentOptions.forEach(option => {
+    option.addEventListener('click', function (e) {
+      if (e.target.closest('.payment-details')) return;
+
+      const radio = this.querySelector('input[type="radio"]');
+      radio.checked = true;
+      updatePaymentSelection();
+    });
+  });
+
+  // Format date/time
+  function formatDateTimeReadable() {
+    const out = document.getElementById('dateTimeReadable');
+    if (!dateInput || !out) return;
+
+    const v = dateInput.value;
+    if (!v) { out.textContent = ''; return; }
+
+    const [datePart, timePartRaw] = v.split('T');
+    const [year, month, day] = (datePart || '').split('-');
+    if (!year || !month || !day) { out.textContent = v; return; }
+
+    const dateObj = new Date(Number(year), Number(month) - 1, Number(day));
+    const dateStr = dateObj.toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' });
+
+    const [hhStr, mmStr] = (timePartRaw || '').split(':');
+    const hh = Number(hhStr);
+    const mm = Number(mmStr);
+    if (Number.isNaN(hh) || Number.isNaN(mm)) { out.textContent = dateStr; return; }
+
+    const period = hh >= 12 ? 'PM' : 'AM';
+    const hh12 = ((hh + 11) % 12) + 1;
+    out.textContent = dateStr + ' ' + hh12 + ':' + String(mm).padStart(2, '0') + ' ' + period;
+  }
+
+  // Update summary
+  function updateSummary() {
+    const price = parseFloat(summaryPrice.textContent) || 0;
+    const hours = parseInt(durationInput ? durationInput.value : 1) || 1;
+    summaryDuration.textContent = hours;
+    const total = price * hours;
+    summaryTotal.textContent = total.toLocaleString();
+
+    // Update UPI QR amount if UPI is selected
+    const upiQrAmount = document.getElementById('upiQrAmount');
+    if (upiQrAmount) {
+      upiQrAmount.textContent = total.toLocaleString();
+    }
+  }
+
+  // Status message
+  function setStatus(message, type) {
+    if (!statusEl) return;
+    statusEl.textContent = message || '';
+    statusEl.className = 'booking-status ' + (type || '');
+    if (type === 'error') {
+      statusEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
+  // Button states
+  function disableButton() {
+    confirmBtn.disabled = true;
+    btnText.style.display = 'none';
+    btnLoader.style.display = 'inline-flex';
+  }
+
+  function enableButton() {
+    confirmBtn.disabled = false;
+    btnText.style.display = 'inline';
+    btnLoader.style.display = 'none';
+  }
+
+  // Validation
+  function validateForm() {
+    for (const id of requiredIds) {
+      const el = document.getElementById(id);
+      if (!el || !el.value.trim()) return false;
+    }
+
+    const paymentRadios = form.querySelectorAll('input[name="payment_method"]');
+    if (!Array.from(paymentRadios).some(r => r.checked)) return false;
+
+    return true;
+  }
+
+  // Get selected payment method
+  function getSelectedPayment() {
+    const radios = form.querySelectorAll('input[name="payment_method"]');
+    for (const r of radios) { if (r.checked) return r.value; }
+    return '';
+  }
+
+  // Open UPI app based on selected method
+  // Form submission
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    setStatus('', '');
+
+    if (!validateForm()) {
+      setStatus('Please complete all required fields and select a payment method', 'error');
+      return;
+    }
+
+    const paymentMethod = getSelectedPayment();
+    const isUpiPayment = paymentMethod === 'upi';
+
+    disableButton();
+
+    if (isUpiPayment) {
+      // ========== UPI PAYMENT ==========
+      setStatus('Creating booking...', 'info');
+
+      try {
+        const formData = new FormData(form);
+        const response = await fetch('{% url "create_booking" provider.pk %}', {
+          method: 'POST',
+          body: formData,
+          headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+          }
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          // Show confirmation message for UPI payment
+          setStatus('Booking created! Payment will be collected via UPI.', 'success');
+
+          // Redirect to success page
+          setTimeout(() => {
+            window.location.href = '{% url "booking_success" %}?id=' + result.booking_id;
+          }, 1500);
+        } else {
+          setStatus('Error: ' + (result.error || 'Unknown error'), 'error');
+          enableButton();
+        }
+      } catch (err) {
+        console.error('Booking error:', err);
+        setStatus('An error occurred. Please try again.', 'error');
+        enableButton();
+      }
+
+    } else {
+      // ========== CASH PAYMENT ==========
+      setStatus('Processing booking...', 'info');
+
+      try {
+        const formData = new FormData(form);
+        const response = await fetch('{% url "create_booking" provider.pk %}', {
+          method: 'POST',
+          body: formData,
+          headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+          }
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          setStatus('Booking confirmed! Redirecting...', 'success');
+          setTimeout(() => {
+            window.location.href = '{% url "booking_success" %}?id=' + result.booking_id;
+          }, 1500);
+        } else {
+          setStatus('Error: ' + (result.error || 'Unknown error'), 'error');
+          enableButton();
+        }
+      } catch (err) {
+        console.error('Booking error:', err);
+        setStatus('An error occurred. Please try again.', 'error');
+        enableButton();
+      }
+    }
+  });
+
+  // Initialize
+  function initBanks() {
+    renderBanks(BANKS);
+  }
+
+  function renderBanks(banks) {
+    const bankGrid = document.getElementById('bankGrid');
+    if (bankGrid) {
+      bankGrid.innerHTML = banks.map(bank => `
+      <label class="bank-option">
+        <input type="radio" name="bank_code" value="${bank.code}">
+        <span class="bank-name">${bank.name}</span>
+      </label>
+    `).join('');
+    }
+  }
+
+  // Bank search
+  const bankSearch = document.getElementById('bankSearch');
+  if (bankSearch) {
+    bankSearch.addEventListener('input', function (e) {
+      const query = e.target.value.toLowerCase();
+      const filtered = BANKS.filter(b => b.name.toLowerCase().includes(query));
+      renderBanks(filtered);
+    });
+  }
+
+  if (dateInput) {
+    dateInput.addEventListener('input', formatDateTimeReadable);
+    dateInput.addEventListener('change', formatDateTimeReadable);
+  }
+
+  if (durationInput) {
+    durationInput.addEventListener('input', updateSummary);
+    durationInput.addEventListener('change', updateSummary);
+  }
+
+  // Initialize on load
+  initBanks();
+  formatDateTimeReadable();
+  updateSummary();
+  updatePaymentSelection();
+</script>
+
+<style>
+  /* Layout */
+  .checkout-wrapper {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 24px;
+  }
+
+  .checkout-header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .checkout-header h1 {
+    font-size: 28px;
+    margin-bottom: 8px;
+  }
+
+  .checkout-subtitle {
+    color: #666;
+  }
+
+  .checkout-layout {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 32px;
+    align-items: start;
+  }
+
+  /* Form Section */
+  .checkout-form-section {
+    background: white;
+    border-radius: 12px;
+    padding: 28px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  }
+
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  .form-label {
+    font-weight: 600;
+    font-size: 14px;
+    color: #333;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .form-input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    box-sizing: border-box;
+  }
+
+  .form-input:focus {
+    outline: none;
+    border-color: #4F46E5;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+  }
+
+  .form-readonly {
+    margin-top: 6px;
+    color: #666;
+    font-size: 13px;
+  }
+
+  .form-error {
+    color: #dc2626;
+    font-size: 12px;
+    margin-top: 4px;
+  }
+
+  .address-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  /* Payment Options */
+  .payment-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .payment-option {
+    border: 2px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: white;
+    display: block;
+  }
+
+  .payment-option:hover {
+    border-color: #93c5fd;
+    background: #f8fafc;
+  }
+
+  /* Active/Selected state */
+  .payment-option.active {
+    border-color: #4F46E5;
+    background: #eff6ff;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+  }
+
+  .payment-option input[type="radio"] {
+    display: none;
+  }
+
+  .payment-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .payment-icon {
+    font-size: 28px;
+    width: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .payment-text {
+    flex: 1;
+  }
+
+  .payment-text strong {
+    display: block;
+    font-size: 15px;
+    color: #333;
+  }
+
+  .payment-text small {
+    color: #666;
+    font-size: 12px;
+  }
+
+  .payment-check {
+    color: #4F46E5;
+    font-size: 20px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .payment-option.active .payment-check {
+    opacity: 1;
+  }
+
+  /* QR Details */
+  .payment-details {
+    display: none;
+    padding: 20px;
+    background: #f9fafb;
+    border-radius: 8px;
+    margin-top: -5px;
+    border: 2px solid #4F46E5;
+    border-top: none;
+  }
+
+  .payment-details.active {
+    display: block;
+  }
+
+  /* UPI Details */
+  .upi-details {
+    padding: 20px;
+    background: #f9fafb;
+    border-radius: 8px;
+    margin-top: -5px;
+    border: 2px solid #4F46E5;
+    border-top: none;
+  }
+
+  .upi-note {
+    text-align: center;
+    margin-top: 16px;
+    font-size: 13px;
+    color: #666;
+  }
+
+  .upi-name-field,
+  .upi-id-field {
+    margin-bottom: 16px;
+  }
+
+  .upi-billing-section {
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .billing-country,
+  .billing-address {
+    margin-bottom: 12px;
+  }
+
+  .billing-label {
+    display: block;
+    font-size: 12px;
+    color: #666;
+    margin-bottom: 4px;
+  }
+
+  .upi-qr-section {
+    text-align: center;
+    padding: 16px;
+    background: white;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    border: 1px solid #e5e7eb;
+  }
+
+  .upi-qr-section .qr-code {
+    width: 160px;
+    height: 160px;
+    background: white;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 12px;
+    border: 2px dashed #ccc;
+  }
+
+  .upi-qr-section .qr-amount {
+    font-size: 18px;
+    font-weight: 700;
+    color: #111;
+    margin-bottom: 4px;
+  }
+
+  .upi-qr-section .qr-info {
+    font-size: 12px;
+    color: #666;
+    margin: 0 0 12px 0;
+  }
+
+  .btn-refresh-qr {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    background: #f3f4f6;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #4b5563;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-refresh-qr:hover {
+    background: #e5e7eb;
+    color: #111;
+  }
+
+  /* Bank Details */
+  .bank-search {
+    margin-bottom: 12px;
+  }
+
+  .bank-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    max-height: 200px;
+    overflow-y: auto;
+  }
+
+  .bank-option {
+    display: flex;
+    align-items: center;
+    padding: 10px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: white;
+  }
+
+  .bank-option:hover {
+    border-color: #4F46E5;
+    background: #eff6ff;
+  }
+
+  .bank-option:has(input:checked) {
+    border-color: #4F46E5;
+    background: #dbeafe;
+  }
+
+  .bank-radio {
+    display: none;
+  }
+
+  .bank-name {
+    font-size: 13px;
+    color: #333;
+  }
+
+  /* Booking Status */
+  .booking-status {
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    display: none;
+  }
+
+  .booking-status.error {
+    display: block;
+    background: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+  }
+
+  .booking-status.info {
+    display: block;
+    background: #eff6ff;
+    color: #2563eb;
+    border: 1px solid #bfdbfe;
+  }
+
+  .booking-status.success {
+    display: block;
+    background: #ecfdf5;
+    color: #059669;
+    border: 1px solid #a7f3d0;
+  }
+
+  /* Confirm Button */
+  .btn-confirm {
+    width: 100%;
+    padding: 16px 24px;
+    background: #4F46E5;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn-confirm:hover {
+    background: #4338ca;
+  }
+
+  .btn-confirm:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+
+  .btn-loader {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .spin {
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin {
+    from {
+      transform: rotate(0deg);
+    }
+
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .back-link {
+    display: block;
+    text-align: center;
+    margin-top: 16px;
+    color: #666;
+    font-size: 14px;
+  }
+
+  .back-link:hover {
+    color: #4F46E5;
+  }
+
+  /* Sidebar */
+  .checkout-sidebar {
+    position: sticky;
+    top: 84px;
+  }
+
+  .summary-card {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  }
+
+  .summary-header h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #666;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .summary-provider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #e5e7eb;
+    margin-bottom: 16px;
+  }
+
+  .provider-avatar {
+    width: 48px;
+    height: 48px;
+    background: #4F46E5;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 18px;
+  }
+
+  .provider-info strong {
+    display: block;
+    font-size: 16px;
+    color: #333;
+  }
+
+  .provider-info span {
+    color: #666;
+    font-size: 13px;
+  }
+
+  .summary-details {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    color: #666;
+  }
+
+  .summary-row strong {
+    color: #333;
+  }
+
+  .summary-row.total {
+    padding-top: 12px;
+    border-top: 1px solid #e5e7eb;
+    font-size: 16px;
+  }
+
+  .summary-row.total strong {
+    color: #4F46E5;
+    font-size: 20px;
+  }
+
+  .summary-secure {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
+    padding: 14px;
+    background: #f0fdf4;
+    border-radius: 8px;
+    border: 1px solid #bbf7d0;
+  }
+
+  .summary-secure i {
+    font-size: 24px;
+    color: #16a34a;
+  }
+
+  .summary-secure strong {
+    font-size: 14px;
+    color: #166534;
+    display: block;
+  }
+
+  .summary-secure small {
+    font-size: 12px;
+    color: #15803d;
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .checkout-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .checkout-sidebar {
+      position: static;
+      order: -1;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .checkout-wrapper {
+      padding: 20px 16px;
+    }
+
+    .address-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+{% endblock %}

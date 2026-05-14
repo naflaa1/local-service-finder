@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8 text-center">
+        <h1 class="mb-3">Become a Service Provider</h1>
+        <p class="lead mb-4">
+          Join our network of trusted professionals and grow your business.
+          Connect with customers who need your skills.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Benefits Section -->
+<section class="py-4 bg-light">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="text-center">
+          <div class="fs-1 mb-2">📱</div>
+          <h5>Easy Management</h5>
+          <p class="text-muted small">Manage bookings and customer requests from your dashboard.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="text-center">
+          <div class="fs-1 mb-2">💰</div>
+          <h5>Secure Payments</h5>
+          <p class="text-muted small">Get paid securely for your services with our payment system.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="text-center">
+          <div class="fs-1 mb-2">⭐</div>
+          <h5>Build Reputation</h5>
+          <p class="text-muted small">Collect reviews and build trust with potential customers.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Form Section -->
+<section class="py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="card shadow-sm">
+          <div class="card-body p-4">
+            <h3 class="mb-4">Create Your Provider Profile</h3>
+
+            {% if messages %}
+              {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}" role="alert">{{ message }}</div>
+              {% endfor %}
+            {% endif %}
+
+            <form method="post" novalidate>
+              {% csrf_token %}
+
+              <div class="mb-3">
+                <label class="form-label">Service Category</label>
+                {{ form.category }}
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Location</label>
+                {{ form.location }}
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Description</label>
+                {{ form.description }}
+              </div>
+
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Response Time</label>
+                  {{ form.response_time }}
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Price per Hour (₹)</label>
+                  {{ form.price_per_hour }}
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Contact Number</label>
+                {{ form.contact_number }}
+              </div>
+
+              <div class="mb-4">
+                <div class="form-check">
+                  {{ form.availability }}
+                  <label class="form-check-label" for="id_availability">
+                    Available for bookings
+                  </label>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-lg w-100">Create Provider Profile</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+

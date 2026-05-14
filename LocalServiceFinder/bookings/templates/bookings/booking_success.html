@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+{% block title %}Booking Confirmed – LocalServiceFinder{% endblock %}
+
+{% block content %}
+<div class="success-wrapper">
+  <div class="success-card">
+    <div class="success-icon">
+      <i class="bi bi-check-circle-fill"></i>
+    </div>
+
+    <h1>Booking Confirmed!</h1>
+    <p class="success-message">Your booking has been successfully created.</p>
+
+    <div class="booking-details">
+      <div class="detail-row">
+        <span class="label">Booking ID</span>
+        <span class="value">#{{ booking.id }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="label">Provider</span>
+        <span class="value">{{ booking.service_provider.user.get_full_name|default:booking.service_provider.user.username }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="label">Service</span>
+        <span class="value">{{ booking.service_provider.category.name }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="label">Date & Time</span>
+        <span class="value">{{ booking.date_time|date:"F d, Y" }} at {{ booking.date_time|time:"h:i A" }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="label">Address</span>
+        <span class="value">{{ booking.address }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="label">Payment Method</span>
+        <span class="value">
+          {% if booking.payment_method == 'upi' %}UPI{% elif booking.payment_method == 'card' %}Credit/Debit Card{% elif booking.payment_method == 'netbanking' %}Net Banking{% else %}Cash after Service{% endif %}
+        </span>
+      </div>
+      <div class="detail-row total">
+        <span class="label">Total Amount</span>
+        <span class="value">₹{{ booking.total_amount }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="label">Status</span>
+        <span class="status-badge status-{{ booking.status|lower }}">{{ booking.status }}</span>
+      </div>
+    </div>
+
+    <div class="success-actions">
+      <a href="{% url 'my_bookings' %}" class="btn-primary">
+        <i class="bi bi-list-ul"></i> View My Bookings
+      </a>
+      <a href="{% url 'home' %}" class="btn-secondary">
+        <i class="bi bi-house"></i> Go Home
+      </a>
+    </div>
+  </div>
+</div>
+
+<style>
+.success-wrapper {
+  max-width: 600px;
+  margin: 60px auto;
+  padding: 0 24px;
+}
+
+.success-card {
+  background: white;
+  border-radius: 16px;
+  padding: 40px;
+  text-align: center;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+
+.success-icon {
+  width: 80px;
+  height: 80px;
+  background: #ecfdf5;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 24px;
+}
+
+.success-icon i {
+  font-size: 48px;
+  color: #059669;
+}
+
+.success-card h1 {
+  font-size: 28px;
+  color: #111;
+  margin-bottom: 8px;
+}
+
+.success-message {
+  color: #666;
+  font-size: 16px;
+  margin-bottom: 32px;
+}
+
+.booking-details {
+  background: #f9fafb;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 32px;
+  text-align: left;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.detail-row:last-child {
+  border-bottom: none;
+}
+
+.detail-row .label {
+  color: #666;
+  font-size: 14px;
+}
+
+.detail-row .value {
+  color: #111;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.detail-row.total {
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 2px solid #e5e7eb;
+  border-bottom: none;
+}
+
+.detail-row.total .label {
+  font-weight: 700;
+  color: #111;
+}
+
+.detail-row.total .value {
+  font-size: 20px;
+  color: #4F46E5;
+}
+
+.status-badge {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.status-pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status-accepted {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.status-completed {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.status-cancelled {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.success-actions {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 28px;
+  background: #4F46E5;
+  color: white;
+  border-radius: 10px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.btn-primary:hover {
+  background: #4338ca;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 28px;
+  background: #f3f4f6;
+  color: #374151;
+  border-radius: 10px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.btn-secondary:hover {
+  background: #e5e7eb;
+}
+
+@media (max-width: 480px) {
+  .success-card {
+    padding: 24px;
+  }
+
+  .success-actions {
+    flex-direction: column;
+  }
+
+  .btn-primary, .btn-secondary {
+    width: 100%;
+    justify-content: center;
+  }
+}
+</style>
+{% endblock %}

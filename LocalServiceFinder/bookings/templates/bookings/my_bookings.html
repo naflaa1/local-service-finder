@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}My Bookings – LocalServiceFinder{% endblock %}
+
+{% block content %}
+<div class="bookings-page">
+  <div class="page-container">
+    <header class="bookings-header">
+      <div class="bookings-header-left">
+        <h1 class="page-title">My Bookings</h1>
+        <p class="page-subtitle">Track upcoming services, completed jobs, and cancellations in one place.</p>
+      </div>
+
+      <div class="bookings-search-panel">
+        <form class="bookings-search" method="get" action="{% url 'my_bookings' %}">
+          <div class="search-field">
+            <i class="bi bi-search"></i>
+            <input
+              type="search"
+              name="q"
+              value="{{ q|default:'' }}"
+              placeholder="Search by provider or location..."
+              aria-label="Search bookings"
+            />
+          </div>
+
+          <select name="status" class="filter-select" aria-label="Filter bookings">
+            {% for opt in status_options %}
+              <option value="{{ opt.value }}" {% if status == opt.value %}selected{% endif %}>{{ opt.label }}</option>
+            {% endfor %}
+          </select>
+
+          <button class="btn btn-primary" type="submit">
+            <i class="bi bi-funnel"></i>
+            Filter
+          </button>
+        </form>
+      </div>
+    </header>
+
+    <div id="bookingsLoading" class="bookings-empty">
+      <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+      <h3 style="margin-top: 16px;">Fetching your bookings...</h3>
+    </div>
+
+    <div id="bookingsContainer" class="d-none">
+      <section class="bookings-section">
+        <div class="bookings-section-head">
+          <h2>Upcoming Bookings</h2>
+          <span class="section-count" id="upcomingCount">0</span>
+        </div>
+        <div class="bookings-grid" id="upcomingGrid"></div>
+        <div class="section-empty d-none" id="upcomingEmpty">No upcoming bookings.</div>
+      </section>
+
+      <section class="bookings-section">
+        <div class="bookings-section-head">
+          <h2>Completed Bookings</h2>
+          <span class="section-count" id="completedCount">0</span>
+        </div>
+        <div class="bookings-grid" id="completedGrid"></div>
+        <div class="section-empty d-none" id="completedEmpty">No completed bookings.</div>
+      </section>
+
+      <section class="bookings-section">
+        <div class="bookings-section-head">
+          <h2>Cancelled Bookings</h2>
+          <span class="section-count" id="cancelledCount">0</span>
+        </div>
+        <div class="bookings-grid" id="cancelledGrid"></div>
+        <div class="section-empty d-none" id="cancelledEmpty">No cancelled bookings.</div>
+      </section>
+    </div>
+
+    <div id="noBookingsEver" class="bookings-empty d-none">
+        <div class="empty-illustration" aria-hidden="true">
+          <i class="bi bi-calendar-x"></i>
+        </div>
+        <h3>No bookings yet</h3>
+        <p>You haven't made any bookings yet. Start exploring our services!</p>
+        <a href="{% url 'service_list' %}" class="btn btn-primary btn-lg">Browse Services</a>
+    </div>
+  </div>
+</div>
+
+{% block extra_js %}
+<script>
+  window.BOOKINGS_CONFIG = {
+    apiUrl: "{% url 'api_user_bookings' %}",
+    cancelUrlBase: "{% url 'api_cancel_booking' 0 %}".replace('/0/cancel/', '/'),
+    reviewUrlBase: "{% url 'create_review' 0 %}".replace('/0/', '/'),
+    providerUrlBase: "{% url 'service_detail' 0 %}".replace('/0/', '/'),
+    initialQuery: "{{ q|escapejs }}",
+    initialStatus: "{{ status|escapejs }}"
+  };
+</script>
+{% endblock %}
+
+{% endblock %}
+

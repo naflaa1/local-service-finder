@@ -1,0 +1,24 @@
+{% comment %}
+Reusable action buttons for a booking card.
+Safe fallbacks are used if some URL names are not present in the project.
+{% endcomment %}
+
+<div class="booking-actions">
+  <a class="btn btn-ghost" href="{% if view_details_url %}{{ view_details_url }}{% else %}#{% endif %}">View Details</a>
+
+  {% if can_cancel %}
+    <form method="post" action="{% if cancel_url %}{{ cancel_url }}{% else %}#{% endif %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger" {% if not cancel_url %}disabled{% endif %}>Cancel Booking</button>
+    </form>
+  {% endif %}
+
+  <a class="btn btn-ghost" href="{% if reschedule_url %}{{ reschedule_url }}{% else %}#{% endif %}" {% if not reschedule_url %}aria-disabled="true"{% endif %}>Reschedule</a>
+
+  <a class="btn btn-ghost" href="{% if contact_url %}{{ contact_url }}{% else %}#{% endif %}" {% if not contact_url %}aria-disabled="true"{% endif %}>Contact Provider</a>
+
+  {% if can_leave_review %}
+    <a class="btn btn-ghost" href="{% if review_url %}{{ review_url }}{% else %}#{% endif %}" {% if not review_url %}aria-disabled="true"{% endif %}>Leave Review</a>
+  {% endif %}
+</div>
+

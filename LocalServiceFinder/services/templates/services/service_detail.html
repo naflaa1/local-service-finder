@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}{{ provider.user.get_full_name|default:provider.user.username }} – LocalServiceFinder{% endblock %}
+
+{% block content %}
+<div class="detail-container" style="max-width: 1000px;">
+  <!-- ═══ Provider Profile Header ═══ -->
+  <div class="detail-card" style="padding: 0; overflow: hidden;" data-aos="fade-up">
+    <div style="height: 160px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); position: relative;">
+        <div style="position: absolute; bottom: -40px; left: 32px; width: 100px; height: 100px; background: white; border-radius: 50%; border: 4px solid white; box-shadow: var(--shadow); display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 800; color: var(--primary);">
+            {{ provider.user.first_name|first|default:provider.user.username|first|upper }}{{ provider.user.last_name|first|upper }}
+        </div>
+    </div>
+    <div style="padding: 60px 32px 32px;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 20px;">
+            <div>
+                <h1 style="margin: 0; font-size: 32px;">{{ provider.user.get_full_name|default:provider.user.username }}</h1>
+                <p style="color: var(--text-light); margin: 8px 0;"><i class="bi bi-geo-alt-fill"></i> {{ provider.location }} • <span class="badge" style="background: var(--bg); color: var(--primary); border: 1px solid var(--border);">{{ provider.category.name }}</span></p>
+                {% if avg_rating %}
+                    <div style="display: flex; align-items: center; gap: 8px; margin-top: 12px;">
+                        <span style="color: var(--accent); font-weight: 700; font-size: 18px;">⭐ {{ avg_rating }}</span>
+                        <span style="color: var(--text-light); font-size: 14px;">({{ reviews|length }} verified reviews)</span>
+                    </div>
+                {% endif %}
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 12px; align-items: flex-end;">
+                {% if provider.availability %}
+                    <span class="badge badge-available" style="font-size: 14px; padding: 6px 16px;"><i class="bi bi-check-circle-fill"></i> Available Now</span>
+                {% else %}
+                    <span class="badge badge-unavailable" style="font-size: 14px; padding: 6px 16px;"><i class="bi bi-dash-circle-fill"></i> Currently Unavailable</span>
+                {% endif %}
+                
+                {% if user.is_authenticated %}
+                    {% if provider.availability %}
+                        <a href="{% url 'create_booking' provider.pk %}" class="btn-primary" style="padding: 12px 32px;">Book Consultation</a>
+                    {% endif %}
+                {% else %}
+                    <a href="{% url 'login' %}?next={% url 'service_detail' provider.pk %}" class="btn-primary" style="padding: 12px 32px;">Sign In to Book</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1fr 350px; gap: 32px; margin-top: 32px;" class="detail-layout">
+    <!-- ═══ Left Column: About & Reviews ═══ -->
+    <div>
+        <div class="detail-card" data-aos="fade-up">
+            <h3 style="margin-bottom: 16px; border-bottom: 2px solid var(--bg); padding-bottom: 8px;">About this Professional</h3>
+            <div class="desc" style="font-size: 16px; color: var(--text); white-space: pre-line;">{{ provider.description }}</div>
+        </div>
+
+        <div class="detail-card" data-aos="fade-up" style="margin-top: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                <h3 style="margin: 0;">Reviews</h3>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'create_review' provider.pk %}" class="btn-primary btn-sm">Leave a Review</a>
+                {% endif %}
+            </div>
+            
+            {% for review in reviews %}
+                <div class="review-item">
+                    <div class="review-header">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--bg); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700;">
+                                {{ review.user.username|first|upper }}
+                            </div>
+                            <span class="review-author">{{ review.user.get_full_name|default:review.user.username }}</span>
+                        </div>
+                        <span class="review-stars">
+                            {% for i in "12345" %}{% if forloop.counter <= review.rating %}⭐{% else %}☆{% endif %}{% endfor %}
+                        </span>
+                    </div>
+                    <div class="review-comment" style="margin-top: 12px;">{{ review.comment }}</div>
+                    <div class="review-date" style="margin-top: 12px; opacity: 0.6;">{{ review.created_at|date:"F d, Y" }}</div>
+                </div>
+            {% empty %}
+                <div style="text-align: center; padding: 40px; color: var(--text-light);">
+                    <i class="bi bi-chat-dots" style="font-size: 32px; margin-bottom: 12px; display: block;"></i>
+                    <p>No reviews yet. Be the first to share your experience!</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- ═══ Right Column: Sidebar ═══ -->
+    <aside>
+        <div class="detail-card" data-aos="fade-up">
+            <h4 style="margin-bottom: 16px;">Service Details</h4>
+            <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 16px;">
+                <li style="display: flex; gap: 12px; font-size: 14px;">
+                    <i class="bi bi-clock" style="color: var(--primary);"></i>
+                    <div>
+                        <strong>Response Time</strong>
+                        <p style="margin: 0; color: var(--text-light);">
+                            {% if provider.category and provider.category.name == "Electrician" %}
+                                Typically within 1 hour
+                            {% elif provider.category and provider.category.name == "Plumber" %}
+                                Typically within 2 hours
+                            {% elif provider.category and provider.category.name == "Tutor" %}
+                                Typically within 3 hours
+                            {% else %}
+                                Typically within 2 hours
+                            {% endif %}
+                        </p>
+                    </div>
+                </li>
+                <li style="display: flex; gap: 12px; font-size: 14px;">
+                    <i class="bi bi-wallet2" style="color: var(--primary);"></i>
+                    <div>
+                        <strong>Pricing</strong>
+                        <p style="margin: 0; color: var(--text-light);">Starting at ₹{% if provider.category and provider.category.name == "Electrician" %}800{% elif provider.category and provider.category.name == "Plumber" %}500{% elif provider.category and provider.category.name == "Tutor" %}400{% elif provider.category and provider.category.name == "Carpenter" %}600{% elif provider.category and provider.category.name == "Painter" %}500{% elif provider.category and provider.category.name == "Cleaner" %}300{% else %}{{ provider.price_per_hour }}{% endif %} / hour</p>
+                    </div>
+                </li>
+
+                <li style="display: flex; gap: 12px; font-size: 14px;">
+                    <i class="bi bi-telephone" style="color: var(--primary);"></i>
+                    <div>
+                        <strong>Contact Number</strong>
+                        <p style="margin: 0; color: var(--text-light);">{{ provider.contact_number|default:"Contact on request" }}</p>
+                    </div>
+                </li>
+
+                <li style="display: flex; gap: 12px; font-size: 14px;">
+                    <i class="bi bi-shield-check" style="color: var(--primary);"></i>
+                    <div>
+                        <strong>Description</strong>
+                        <p style="margin: 0; color: var(--text-light);">{{ provider.description|default:"Available on request" }}</p>
+                    </div>
+                </li>
+
+            </ul>
+        </div>
+
+        <div class="detail-card" style="margin-top: 24px; background: var(--bg-dark); color: white;" data-aos="fade-up">
+            <h4 style="margin-bottom: 12px; color: white;">Need Help?</h4>
+            <p style="font-size: 13px; color: rgba(255,255,255,0.7); margin-bottom: 16px;">Our support team is available 24/7 for any questions regarding bookings.</p>
+            <a href="mailto:support@example.com" style="color: var(--primary-light); font-weight: 600; font-size: 14px; cursor: pointer;">Contact Support →</a>
+        </div>
+    </aside>
+  </div>
+</div>
+
+<style>
+@media (max-width: 850px) {
+    .detail-layout { grid-template-columns: 1fr; }
+    aside { order: -1; }
+}
+</style>
+{% endblock %}
