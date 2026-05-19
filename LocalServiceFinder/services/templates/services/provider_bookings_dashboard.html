@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Provider Bookings – LocalServiceFinder{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* Fix layout centering by forcing the main content area */
+  .booking-page-wrapper {
+    display: flex;
+    justify-content: center;
+    padding: 40px 20px;
+    width: 100%;
+  }
+
+  .booking-inner-container {
+    width: 100%;
+    max-width: 850px; /* Adjust this value to set your desired card width */
+  }
+
+  .bookings-main-card {
+    background: #ffffff;
+    border-radius: 20px;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.05);
+    padding: 30px;
+  }
+
+  /* Card and Badge Styles */
+  .custom-booking-box {
+    background: #ffffff;
+    border: 1px solid rgba(113,75,103,0.12);
+    border-left: 6px solid #714B67;
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    transition: all 0.2s ease;
+  }
+
+  .booking-left-side { display: flex; align-items: flex-start; gap: 16px; min-width: 0; flex: 1; }
+  .booking-avatar {
+    width: 48px; height: 48px; background-color: rgba(113,75,103,0.08);
+    border: 1px solid rgba(113,75,103,0.18); color: #714B67;
+    font-weight: 700; border-radius: 50%; display: flex;
+    align-items: center; justify-content: center; font-size: 18px;
+    text-transform: uppercase; flex: 0 0 auto;
+  }
+
+  .booking-right-side { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; flex-shrink: 0; }
+  
+  .badge { padding: 6px 14px; border-radius: 30px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+  .badge-pending { background-color: #fff7ed; color: #ea580c; border: 1px solid #ffedd5; }
+  .badge-completed { background-color: #f0f9ff; color: #0369a1; border: 1px solid #e0f2fe; }
+  
+  .btn-action-accept { background-color: #10b981; color: white; border-radius: 8px; padding: 6px 14px; font-size: 13px; border: none; text-decoration: none; }
+  .btn-action-reject { background-color: #ef4444; color: white; border-radius: 8px; padding: 6px 14px; font-size: 13px; border: none; text-decoration: none; }
+
+  @media (max-width: 768px) {
+    .custom-booking-box { flex-direction: column; align-items: flex-start; }
+    .booking-right-side { width: 100%; flex-direction: row-reverse; justify-content: space-between; border-top: 1px dashed #eee; padding-top: 14px; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="booking-page-wrapper">
+  <div class="booking-inner-container">
+    <div class="bookings-main-card">
+      <h2 class="page-title mb-4" style="color: #714B67; font-weight: 800;">Booking Requests</h2>
+
+      {% for b in bookings %}
+      <div class="custom-booking-box">
+        <div class="booking-left-side">
+          <div class="booking-avatar">{{ b.customer_name|first|upper }}</div>
+          <div>
+            <div style="font-weight: 700; font-size: 1.1rem;">{{ b.customer_name }}</div>
+            <div style="color: #714B67; font-weight: 600;">{{ b.service_title }}</div>
+            <div class="text-muted small"><i class="bi bi-geo-alt"></i> {{ b.customer_address|default:b.address }}</div>
+            <div class="text-muted small"><i class="bi bi-clock"></i> {{ b.scheduled }}</div>
+          </div>
+        </div>
+
+        <div class="booking-right-side">
+          {% if b.status == 'Pending' %}
+            <span class="badge badge-pending">Pending</span>
+            <div class="d-flex gap-2">
+              <a href="{% url 'update_booking_status' b.id %}?action=accept" class="btn btn-action-accept">Accept</a>
+              <a href="{% url 'update_booking_status' b.id %}?action=reject" class="btn btn-action-reject">Reject</a>
+            </div>
+          {% else %}
+            <span class="badge badge-completed">{{ b.status }}</span>
+          {% endif %}
+        </div>
+      </div>
+      {% empty %}
+        <p class="text-center text-muted">No bookings found.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

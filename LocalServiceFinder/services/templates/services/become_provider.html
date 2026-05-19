@@ -1,115 +1,226 @@
 {% extends "base.html" %}
+{% block title %}Create Your Provider Profile – LocalServiceFinder{% endblock %}
 
 {% block content %}
-<!-- Hero Section -->
-<section class="hero py-5">
-  <div class="container">
-    <div class="row justify-content-center">
-      <div class="col-lg-8 text-center">
-        <h1 class="mb-3">Become a Service Provider</h1>
-        <p class="lead mb-4">
-          Join our network of trusted professionals and grow your business.
-          Connect with customers who need your skills.
-        </p>
-      </div>
+<style>
+    /* --- Main Page Wrapper to Center everything --- */
+    .provider-page-wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: calc(100vh - 140px);
+        padding: 40px 20px;
+        box-sizing: border-box;
+        background: #f8f9fa;
+    }
+
+    /* --- Refined Premium Form Box --- */
+    .provider-box {
+        width: 100%;
+        max-width: 580px;
+        background: #ffffff;
+        border: 1px solid rgba(0, 0, 0, 0.06);
+        border-radius: 16px;
+        padding: 36px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+        box-sizing: border-box;
+    }
+
+    .provider-box h1 {
+        margin: 0 0 24px;
+        font-size: 24px;
+        font-weight: 700;
+        font-family: 'Arial', sans-serif;
+        color: #111827;
+        letter-spacing: -0.3px;
+    }
+
+    /* --- Layout Row Modifications --- */
+    .field-row {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+
+    .field-row label {
+        width: 160px;
+        font-size: 14px;
+        font-weight: 500;
+        font-family: 'Arial', sans-serif;
+        color: #374151;
+        white-space: nowrap;
+    }
+
+    .description-row {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 20px;
+    }
+
+    .description-row label {
+        font-size: 14px;
+        font-weight: 500;
+        font-family: 'Arial', sans-serif;
+        color: #374151;
+    }
+
+    /* --- Premium Inputs with Clean Normal Styling --- */
+    .field-row input,
+    .field-row select,
+    .description-row textarea {
+        flex: 1;
+        width: 100%;
+        min-width: 0;
+        padding: 11px 14px;
+        border: 1.5px solid #e5e7eb;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 500;
+        font-family: 'Arial', sans-serif;
+        color: #111827;
+        background: #ffffff;
+        box-sizing: border-box;
+        transition: all 0.2s ease;
+    }
+
+    /* Hides placeholder text inside all boxes using CSS */
+    .field-row input::placeholder,
+    .description-row textarea::placeholder {
+        color: transparent !important;
+        opacity: 0 !important;
+    }
+
+    .field-row input:focus,
+    .field-row select:focus,
+    .description-row textarea:focus {
+        outline: none;
+        border-color: var(--primary, #714B67);
+        box-shadow: 0 0 0 3px rgba(113, 75, 103, 0.08);
+    }
+
+    /* 🛠️ FIXED: Decreased description box height from 120px to 60px */
+    .description-row textarea {
+        min-height: 60px;
+        resize: vertical;
+    }
+
+    /* --- Custom Checkbox Layout --- */
+    .checkbox-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 24px;
+    }
+    
+    .checkbox-row input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--primary, #714B67);
+        cursor: pointer;
+    }
+
+    .checkbox-row label {
+        font-size: 14px;
+        font-weight: 500;
+        font-family: 'Arial', sans-serif;
+        color: #374151;
+        cursor: pointer;
+    }
+
+    /* --- Premium Submit Button --- */
+    .submit-button {
+        width: 100%;
+        padding: 12px 14px;
+        border: 1.5px solid var(--primary, #714B67);
+        border-radius: 8px;
+        background: transparent;
+        color: var(--primary, #714B67);
+        font-size: 14px;
+        font-weight: 500;
+        font-family: 'Arial', sans-serif;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        height: 46px;
+    }
+
+    .submit-button:hover {
+        background: var(--primary, #714B67);
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(113, 75, 103, 0.15);
+    }
+
+    @media (max-width: 580px) {
+        .provider-box {
+            padding: 24px;
+        }
+        .field-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 6px;
+        }
+        .field-row label {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="provider-page-wrapper">
+    <div class="provider-box" data-aos="fade-up">
+        <h1>Create Your Provider Profile</h1>
+
+        <form method="POST" action="{% url 'become_provider' %}">
+            {% csrf_token %}
+
+            <div class="field-row">
+                <label for="category">Service Category</label>
+                <select id="category" name="category" required>
+                    <option value="">Select category</option>
+                    <option value="1">Plumber</option>
+                    <option value="2">Electrician</option>
+                    <option value="3">Tutor</option>
+                    <option value="4">Carpenter</option>
+                    <option value="5">Painter</option>
+                    <option value="6">Cleaner</option>
+                    <option value="7">Mechanic</option>
+                    <option value="8">Gardener</option>
+                </select>
+            </div>
+
+            <div class="field-row">
+                <label for="location">Location</label>
+                <input id="location" name="location" type="text" placeholder="" required />
+            </div>
+
+            <div class="description-row">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" rows="2" placeholder="" required></textarea>
+            </div>
+
+            <div class="field-row">
+                <label for="response_time">Response Time</label>
+                <input id="response_time" name="response_time" type="text" placeholder="" required />
+            </div>
+
+            <div class="field-row">
+                <label for="price">Price per Hour (₹)</label>
+                <input id="price" name="price_per_hour" type="number" placeholder="" required />
+            </div>
+
+            <div class="field-row">
+                <label for="phone">Contact Number</label>
+                <input id="phone" name="contact_number" type="tel" placeholder="" required />
+            </div>
+
+
+            <div class="checkbox-row">
+                <input id="availability" name="availability" type="checkbox" value="True" checked />
+                <label for="availability">Available for bookings</label>
+            </div>
+
+            <button type="submit" class="submit-button">Create Provider Profile</button>
+        </form>
     </div>
-  </div>
-</section>
-
-<!-- Benefits Section -->
-<section class="py-4 bg-light">
-  <div class="container">
-    <div class="row g-4">
-      <div class="col-md-4">
-        <div class="text-center">
-          <div class="fs-1 mb-2">📱</div>
-          <h5>Easy Management</h5>
-          <p class="text-muted small">Manage bookings and customer requests from your dashboard.</p>
-        </div>
-      </div>
-      <div class="col-md-4">
-        <div class="text-center">
-          <div class="fs-1 mb-2">💰</div>
-          <h5>Secure Payments</h5>
-          <p class="text-muted small">Get paid securely for your services with our payment system.</p>
-        </div>
-      </div>
-      <div class="col-md-4">
-        <div class="text-center">
-          <div class="fs-1 mb-2">⭐</div>
-          <h5>Build Reputation</h5>
-          <p class="text-muted small">Collect reviews and build trust with potential customers.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- Form Section -->
-<section class="py-5">
-  <div class="container">
-    <div class="row justify-content-center">
-      <div class="col-lg-8">
-        <div class="card shadow-sm">
-          <div class="card-body p-4">
-            <h3 class="mb-4">Create Your Provider Profile</h3>
-
-            {% if messages %}
-              {% for message in messages %}
-                <div class="alert alert-{{ message.tags }}" role="alert">{{ message }}</div>
-              {% endfor %}
-            {% endif %}
-
-            <form method="post" novalidate>
-              {% csrf_token %}
-
-              <div class="mb-3">
-                <label class="form-label">Service Category</label>
-                {{ form.category }}
-              </div>
-
-              <div class="mb-3">
-                <label class="form-label">Location</label>
-                {{ form.location }}
-              </div>
-
-              <div class="mb-3">
-                <label class="form-label">Description</label>
-                {{ form.description }}
-              </div>
-
-              <div class="row">
-                <div class="col-md-6 mb-3">
-                  <label class="form-label">Response Time</label>
-                  {{ form.response_time }}
-                </div>
-                <div class="col-md-6 mb-3">
-                  <label class="form-label">Price per Hour (₹)</label>
-                  {{ form.price_per_hour }}
-                </div>
-              </div>
-
-              <div class="mb-3">
-                <label class="form-label">Contact Number</label>
-                {{ form.contact_number }}
-              </div>
-
-              <div class="mb-4">
-                <div class="form-check">
-                  {{ form.availability }}
-                  <label class="form-check-label" for="id_availability">
-                    Available for bookings
-                  </label>
-                </div>
-              </div>
-
-              <button type="submit" class="btn btn-primary btn-lg w-100">Create Provider Profile</button>
-            </form>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+</div>
 {% endblock %}
-

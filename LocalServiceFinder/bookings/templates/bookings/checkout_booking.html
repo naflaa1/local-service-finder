@@ -25,15 +25,36 @@
           {% endif %}
         </div>
 
-        <!-- Date & Time -->
-        <div class="form-group">
-          <label for="{{ form.date_time.id_for_label }}" class="form-label">Date & Time</label>
-          {{ form.date_time }}
-          <div class="form-readonly" id="dateTimeReadable"></div>
-          {% if form.date_time.errors %}
-          <div class="form-error">{{ form.date_time.errors }}</div>
-          {% endif %}
-        </div>
+<div class="form-group">
+  <label for="{{ form.date_time.id_for_label }}" class="form-label">Date & Time</label>
+  <div style="display: none;">{{ form.date_time }}</div>
+  
+  <div style="display: flex; gap: 10px;">
+    <input type="date" id="custom_date" class="form-input" style="flex: 1;" onkeydown="return false">
+    
+    <select id="custom_time" class="form-input" style="flex: 1;">
+      <option value="">Select Time</option>
+      <option value="09:00">09:00 AM</option>
+      <option value="10:00">10:00 AM</option>
+      <option value="11:00">11:00 AM</option>
+      <option value="12:00">12:00 PM</option>
+      <option value="13:00">01:00 PM</option>
+      <option value="14:00">02:00 PM</option>
+      <option value="15:00">03:00 PM</option>
+      <option value="16:00">04:00 PM</option>
+      <option value="17:00">05:00 PM</option>
+      <option value="18:00">06:00 PM</option>
+      <option value="19:00">07:00 PM</option>
+      <option value="20:00">08:00 PM</option>
+      <option value="21:00">09:00 PM</option>
+      <option value="22:00">10:00 PM</option>
+    </select>
+  </div>
+  <div class="form-readonly" id="dateTimeReadable"></div>
+  {% if form.date_time.errors %}
+  <div class="form-error">{{ form.date_time.errors }}</div>
+  {% endif %}
+</div>
 
         <!-- Service Address -->
         <div class="form-group">
@@ -231,7 +252,13 @@
   const paymentOptions = document.querySelectorAll('.payment-option');
   const qrDetails = document.getElementById('qrDetails');
 
+  // Hidden original Django field
   const dateInput = document.getElementById('{{ form.date_time.id_for_label }}');
+  
+  // Custom split elements
+  const customDate = document.getElementById('custom_date');
+  const customTime = document.getElementById('custom_time');
+
   const durationInput = document.getElementById('{{ form.duration_hours.id_for_label }}');
   const summaryPrice = document.getElementById('summaryPrice');
   const summaryDuration = document.getElementById('summaryDuration');
@@ -245,13 +272,11 @@
   // Required fields
   const requiredIds = [
     '{{ form.name.id_for_label }}',
-    '{{ form.date_time.id_for_label }}',
     '{{ form.street.id_for_label }}',
     '{{ form.city.id_for_label }}',
     '{{ form.pincode.id_for_label }}'
   ];
 
-  // UPI payment configuration
   // Banks list for Net Banking
   const BANKS = [
     { code: 'SBI', name: 'State Bank of India' },
@@ -268,7 +293,76 @@
     { code: 'SYND', name: 'Syndicate Bank' }
   ];
 
-  // Generate UPI payment URL
+  // 🛠️ FIXED: Indian Standard Time (IST) Past Date Click Disable & Filter Logic
+  function setupDateTimeValidation() {
+    if (!dateInput || !customDate || !customTime) return;
+
+    // 1. Calculate current Indian Standard Time (IST = UTC + 5:30)
+    const now = new Date();
+    const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+    const ISTTime = new Date(utc + (3600000 * 5.5));
+
+    // 2. Format today into YYYY-MM-DD format
+    const year = ISTTime.getFullYear();
+    const month = String(ISTTime.getMonth() + 1).padStart(2, '0');
+    const day = String(ISTTime.getDate()).padStart(2, '0');
+    const minDate = `${year}-${month}-${day}`;
+
+    // 3. Format current time into HH:MM for time checks
+    const hours = String(ISTTime.getHours()).padStart(2, '0');
+    const minutes = String(ISTTime.getMinutes()).padStart(2, '0');
+    const minTime = `${hours}:${minutes}`;
+
+    // 4. CRITICAL: Disables past dates in calendar UI (Makes them unclickable/greyed out)
+    customDate.setAttribute("min", minDate);
+
+    // Dynamic filtering for the Indian Time Dropdown list
+    function filterTimeDropdown() {
+      const options = customTime.options;
+      for (let i = 1; i < options.length; i++) {
+        const optionValue = options[i].value;
+        // Hide past hours only if selected date is "Today"
+        if (customDate.value === minDate && optionValue < minTime) {
+          options[i].style.display = 'none'; 
+        } else {
+          options[i].style.display = 'block'; 
+        }
+      }
+      
+      // Reset dropdown if previously selected hour is now in the past
+      if (customDate.value === minDate && customTime.value && customTime.value < minTime) {
+        customTime.value = "";
+      }
+    }
+
+    // Merge values back to hidden Django input field
+    function updateDjangoInput() {
+      if (customDate.value && customTime.value) {
+        
+        // Extra fallback validation block
+        if (customDate.value < minDate) {
+          alert("You cannot select a past date!");
+          customDate.value = minDate;
+          return;
+        }
+        
+        const combinedValue = `${customDate.value}T${customTime.value}`;
+        dateInput.value = combinedValue;
+        formatDateTimeReadable();
+      }
+    }
+
+    customDate.addEventListener('change', function() {
+      filterTimeDropdown();
+      updateDjangoInput();
+    });
+
+    customTime.addEventListener('change', updateDjangoInput);
+
+    // Run initial filter on page render
+    filterTimeDropdown();
+  }
+
   // Toggle manual address input
   function toggleManualAddress(event) {
     event.preventDefault();
@@ -291,7 +385,6 @@
       }
     });
 
-    // Show/hide payment details
     const selectedMethod = document.querySelector('input[name="payment_method"]:checked')?.value;
     const upiDetailsEl = document.getElementById('upiDetails');
     const bankDetailsEl = document.getElementById('bankDetails');
@@ -317,7 +410,7 @@
     });
   });
 
-  // Format date/time
+  // Format date/time readable string
   function formatDateTimeReadable() {
     const out = document.getElementById('dateTimeReadable');
     if (!dateInput || !out) return;
@@ -342,7 +435,7 @@
     out.textContent = dateStr + ' ' + hh12 + ':' + String(mm).padStart(2, '0') + ' ' + period;
   }
 
-  // Update summary
+  // Update summary total
   function updateSummary() {
     const price = parseFloat(summaryPrice.textContent) || 0;
     const hours = parseInt(durationInput ? durationInput.value : 1) || 1;
@@ -350,14 +443,13 @@
     const total = price * hours;
     summaryTotal.textContent = total.toLocaleString();
 
-    // Update UPI QR amount if UPI is selected
     const upiQrAmount = document.getElementById('upiQrAmount');
     if (upiQrAmount) {
       upiQrAmount.textContent = total.toLocaleString();
     }
   }
 
-  // Status message
+  // Status message configuration
   function setStatus(message, type) {
     if (!statusEl) return;
     statusEl.textContent = message || '';
@@ -367,7 +459,6 @@
     }
   }
 
-  // Button states
   function disableButton() {
     confirmBtn.disabled = true;
     btnText.style.display = 'none';
@@ -380,12 +471,30 @@
     btnLoader.style.display = 'none';
   }
 
-  // Validation
+  // Fetch CSRF Token
+  function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+      const cookies = document.cookie.split(';');
+      for (let i = 0; i < cookies.length; i++) {
+        const cookie = cookies[i].trim();
+        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+          break;
+        }
+      }
+    }
+    return cookieValue;
+  }
+
+  // Complete Form validation check
   function validateForm() {
     for (const id of requiredIds) {
       const el = document.getElementById(id);
       if (!el || !el.value.trim()) return false;
     }
+
+    if (!dateInput || !dateInput.value) return false;
 
     const paymentRadios = form.querySelectorAll('input[name="payment_method"]');
     if (!Array.from(paymentRadios).some(r => r.checked)) return false;
@@ -393,21 +502,19 @@
     return true;
   }
 
-  // Get selected payment method
   function getSelectedPayment() {
     const radios = form.querySelectorAll('input[name="payment_method"]');
     for (const r of radios) { if (r.checked) return r.value; }
     return '';
   }
 
-  // Open UPI app based on selected method
-  // Form submission
+  // Submit Handler
   form.addEventListener('submit', async function (e) {
     e.preventDefault();
     setStatus('', '');
 
     if (!validateForm()) {
-      setStatus('Please complete all required fields and select a payment method', 'error');
+      setStatus('Please complete all required fields and select a valid future date/time', 'error');
       return;
     }
 
@@ -416,74 +523,37 @@
 
     disableButton();
 
-    if (isUpiPayment) {
-      // ========== UPI PAYMENT ==========
-      setStatus('Creating booking...', 'info');
+    try {
+      const formData = new FormData(form);
+      setStatus(isUpiPayment ? 'Creating booking...' : 'Processing booking...', 'info');
 
-      try {
-        const formData = new FormData(form);
-        const response = await fetch('{% url "create_booking" provider.pk %}', {
-          method: 'POST',
-          body: formData,
-          headers: {
-            'X-CSRFToken': getCookie('csrftoken'),
-          }
-        });
-
-        const result = await response.json();
-
-        if (result.success) {
-          // Show confirmation message for UPI payment
-          setStatus('Booking created! Payment will be collected via UPI.', 'success');
-
-          // Redirect to success page
-          setTimeout(() => {
-            window.location.href = '{% url "booking_success" %}?id=' + result.booking_id;
-          }, 1500);
-        } else {
-          setStatus('Error: ' + (result.error || 'Unknown error'), 'error');
-          enableButton();
+      const response = await fetch('{% url "create_booking" provider.pk %}', {
+        method: 'POST',
+        body: formData,
+        headers: {
+          'X-CSRFToken': getCookie('csrftoken'),
         }
-      } catch (err) {
-        console.error('Booking error:', err);
-        setStatus('An error occurred. Please try again.', 'error');
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        setStatus(isUpiPayment ? 'Booking created! Payment will be collected via UPI.' : 'Booking confirmed! Redirecting...', 'success');
+        setTimeout(() => {
+          window.location.href = '{% url "booking_success" %}?id=' + result.booking_id;
+        }, 1500);
+      } else {
+        setStatus('Error: ' + (result.error || 'Unknown error'), 'error');
         enableButton();
       }
-
-    } else {
-      // ========== CASH PAYMENT ==========
-      setStatus('Processing booking...', 'info');
-
-      try {
-        const formData = new FormData(form);
-        const response = await fetch('{% url "create_booking" provider.pk %}', {
-          method: 'POST',
-          body: formData,
-          headers: {
-            'X-CSRFToken': getCookie('csrftoken'),
-          }
-        });
-
-        const result = await response.json();
-
-        if (result.success) {
-          setStatus('Booking confirmed! Redirecting...', 'success');
-          setTimeout(() => {
-            window.location.href = '{% url "booking_success" %}?id=' + result.booking_id;
-          }, 1500);
-        } else {
-          setStatus('Error: ' + (result.error || 'Unknown error'), 'error');
-          enableButton();
-        }
-      } catch (err) {
-        console.error('Booking error:', err);
-        setStatus('An error occurred. Please try again.', 'error');
-        enableButton();
-      }
+    } catch (err) {
+      console.error('Booking error:', err);
+      setStatus('An error occurred. Please try again.', 'error');
+      enableButton();
     }
   });
 
-  // Initialize
+  // Banks renderer logic
   function initBanks() {
     renderBanks(BANKS);
   }
@@ -500,7 +570,6 @@
     }
   }
 
-  // Bank search
   const bankSearch = document.getElementById('bankSearch');
   if (bankSearch) {
     bankSearch.addEventListener('input', function (e) {
@@ -510,9 +579,10 @@
     });
   }
 
-  if (dateInput) {
-    dateInput.addEventListener('input', formatDateTimeReadable);
-    dateInput.addEventListener('change', formatDateTimeReadable);
+  // Event binders
+  if (customDate && customTime) {
+    customDate.addEventListener('input', formatDateTimeReadable);
+    customTime.addEventListener('input', formatDateTimeReadable);
   }
 
   if (durationInput) {
@@ -520,8 +590,9 @@
     durationInput.addEventListener('change', updateSummary);
   }
 
-  // Initialize on load
+  // Setup Triggers on load
   initBanks();
+  setupDateTimeValidation();
   formatDateTimeReadable();
   updateSummary();
   updatePaymentSelection();

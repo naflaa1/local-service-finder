@@ -3,7 +3,11 @@ from django.db.models import Avg
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 
+from bookings.models import Booking
+
+
 # Import your models and forms
+
 # Make sure the model name matches (ServiceProvider or Provider)
 from .models import ServiceProvider, ServiceCategory
 from .forms import ServiceProviderForm
@@ -123,6 +127,9 @@ def become_provider(request):
 @login_required
 def edit_provider(request):
     """Update existing provider details."""
+
+
+
     if not hasattr(request.user, "service_provider"):
         return redirect("become_provider")
 

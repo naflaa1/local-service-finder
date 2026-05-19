@@ -93,7 +93,10 @@ LOGIN_URL = "login"
 
 # ─── Internationalization ───
 LANGUAGE_CODE = "en-us"
-TIME_ZONE = "UTC"
+
+# 🛠️ FIXED: Indian Standard Time (IST) ആക്കി മാറ്റി
+TIME_ZONE = "Asia/Kolkata"
+
 USE_I18N = True
 USE_TZ = True
 

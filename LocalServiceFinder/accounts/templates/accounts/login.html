@@ -2,7 +2,133 @@
 {% block title %}Login – LocalServiceFinder{% endblock %}
 
 {% block content %}
-<div class="auth-container">
+<style>
+    /* --- Main Container Layout to Center the Card --- */
+    .auth-page-wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: calc(100vh - 120px); /* Centers the card perfectly between navbar and bottom */
+        padding: 40px 20px;
+        box-sizing: border-box;
+    }
+
+    /* --- Beautiful Centered Login Card --- */
+    .auth-card {
+        width: 100%;
+        max-width: 420px;          /* Clean modern width for authentication cards */
+        background: #ffffff;
+        border: 1px solid var(--border, #dee2e6);
+        border-radius: 10px;
+        padding: 32px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        box-sizing: border-box;
+    }
+
+    .auth-card h2 {
+        font-family: 'Outfit', sans-serif;
+        font-size: 24px;
+        font-weight: 700;
+        color: #111827;
+        margin-bottom: 6px;
+        text-align: left;
+    }
+
+    .auth-subtitle {
+        font-size: 14px;
+        color: var(--text-light, #666666);
+        margin-bottom: 24px;
+    }
+
+    /* --- Form Grid & Input Styling --- */
+    .auth-form {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .form-group label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #111827;
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 10px 14px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        font-size: 14px;
+        color: #111827;
+        background: #ffffff;
+        box-sizing: border-box;
+        transition: border-color 0.2s ease;
+    }
+
+    .form-input:focus {
+        outline: none;
+        border-color: var(--primary, #714B67);
+    }
+
+    /* --- Modern SaaS Primary Button --- */
+    .btn-primary {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 6px;
+        background: var(--primary, #714B67);
+        color: #ffffff;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s ease, transform 0.1s ease;
+        margin-top: 8px;
+    }
+
+    .btn-primary:hover {
+        background: var(--primary-dark, #5B3C53);
+    }
+
+    .btn-primary:active {
+        transform: scale(0.98);
+    }
+
+    /* --- Error Messages Styling --- */
+    .form-error {
+        background: #fdf2f2;
+        color: #ec4899;
+        border: 1px solid #fbcfe8;
+        padding: 10px;
+        border-radius: 6px;
+        font-size: 13px;
+    }
+
+    /* --- Bottom Helper Links --- */
+    .auth-link {
+        font-size: 14px;
+        text-align: left;
+        margin-top: 14px;
+        color: var(--text-light, #666666);
+    }
+
+    .auth-link a {
+        color: var(--primary, #714B67);
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .auth-link a:hover {
+        text-decoration: underline;
+    }
+</style>
+
+<div class="auth-page-wrapper">
     <div class="auth-card">
         <h2>Sign In to Your Account</h2>
         <p class="auth-subtitle">Welcome back! Find your trusted services</p>
@@ -11,7 +137,7 @@
             {% csrf_token %}
 
             {% if form.non_field_errors %}
-                <div class="form-error" style="margin-bottom:8px;">
+                <div class="form-error">
                     {{ form.non_field_errors }}
                 </div>
             {% endif %}
@@ -31,8 +157,8 @@
             <button type="submit" class="btn-primary">Sign In</button>
         </form>
 
-        <p class="auth-link">
-            <a href="{% url 'password_reset' %}" style="color:var(--text-light);">Forgot password?</a>
+        <p class="auth-link" style="margin-top: 20px;">
+            <a href="{% url 'password_reset' %}" style="color: var(--text-light, #666666);">Forgot password?</a>
         </p>
         <p class="auth-link">
             Don't have an account? <a href="{% url 'register' %}">Register here</a>

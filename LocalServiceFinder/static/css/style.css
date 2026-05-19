@@ -60,7 +60,8 @@ body, .navbar, .footer, .category-card, .provider-card, .feature-card,
 
 .how-it-works-header {
   text-align: center;
-  margin-bottom: 40px;
+  margin-bottom: 20px;
+  margin-top: -20px;   
 }
 
 .how-it-works-title {
@@ -225,31 +226,68 @@ img { max-width: 100%; display: block; }
   position: sticky;
   top: 0;
   z-index: 1000;
-  height: 56px;
+  height: 50px;                  /* Content ellaam nannayi kollan height 70px aakki */
   display: flex;
-  align-items: center;
+  align-items: center;           /* Border-te aduth ninnu poorthiyayi vertical center aakkum */
+  width: 100%;
+  box-sizing: border-box;
 }
+
 [data-theme="dark"] .navbar {
   background: var(--bg-dark);
 }
+
 .navbar-inner {
+  width: 100%;
   max-width: 1200px;
   margin: 0 auto;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  height: 64px;
+  justify-content: space-between; /* Logo-ye left-ilum links-ne right-ilum ethikkum */
+  align-items: center;           /* Inner elements-ne center cheyyum */
+  height: 100%;                  /* Navbar-te ethra height undo athreym gap center-u nalkaan */
 }
+
+/* --- Navbar Logo Styles --- */
 .navbar-brand {
-  font-size: 20px;
-  font-weight: 700;
+  /* Enforcing the modern 'Outfit' font for the premium bold look */
+  font-family: 'Outfit', sans-serif; 
+  font-size: 24px;              /* Bumped up slightly from 22px to 24px for better visibility */
+  font-weight: 800;             /* Makes the 'LocalService' part extra bold and thick */
   color: var(--primary);
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 8px;                     /* Sets perfect spacing between the location pin icon and text */
+  text-decoration: none;
+  letter-spacing: -0.5px;       /* Tightens the letters slightly for a clean, modern SaaS appearance */
 }
-.navbar-brand i { font-size: 24px; }
-.navbar-links { display: flex; gap: 24px; align-items: center; list-style: none; }
+
+/* Enhancing the thickness of the 'Finder' text inside the logo */
+.navbar-brand strong {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 900;             /* Maximum possible thickness (Ultra Bold/Black) for crisp contrast */
+  color: var(--primary);
+}
+
+.navbar-brand svg {
+  vertical-align: middle;
+}
+
+.navbar-links { 
+  display: flex; 
+  gap: 10px; 
+  align-items: center;          /* Elements vertical center aakkan */
+  list-style: none; 
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+.navbar-links li {
+  display: flex;
+  align-items: center;          /* List items-num vertical alignment urappaakkan */
+  margin-right: -2px;
+}
+
 .navbar-links a {
   color: var(--text-light);
   font-weight: 500;
@@ -257,39 +295,94 @@ img { max-width: 100%; display: block; }
   transition: var(--transition);
   padding: 8px 0;
   position: relative;
+  text-decoration: none;
 }
-.navbar-links a:hover { color: var(--primary); }
+
+.navbar-links a:hover { 
+  color: var(--primary); 
+}
+
+/* Home, Explore link-falsu thazhe hover bar exact positioning */
 .navbar-links a::after {
   content: '';
   position: absolute;
-  bottom: 0;
+  bottom: -4px;                 /* Alignment dynamic aakkan kooti */
   left: 0;
   width: 0;
   height: 2px;
   background: var(--primary);
   transition: var(--transition);
 }
-.navbar-links a:hover::after { width: 100%; }
-.btn-nav {
-  padding: 8px 20px;
-  border-radius: var(--radius-sm);
-  font-weight: 600;
-  font-size: 13px;
-  transition: var(--transition);
-  border: none;
-  cursor: pointer;
-}
-.btn-login { background: transparent; color: var(--primary); border: 1.5px solid var(--primary); }
-.btn-login:hover { background: var(--primary); color: white; }
-.btn-register { background: var(--primary); color: white; margin-left: 8px; }
-.btn-register:hover { background: var(--primary-dark); transform: translateY(-1px); }
-.navbar-user { display: flex; align-items: center; gap: 16px; list-style: none; }
-.navbar-user span { font-weight: 500; color: var(--text); font-size: 14px; }
 
+.navbar-links a:hover::after { 
+  width: 100%; 
+}
+
+/* --- Uniform Navigation Buttons --- */
+.btn-nav {
+  /* Enforces uniform modern padding instead of tight borders */
+  padding: 8px 14px !important; 
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+  box-sizing: border-box;
+}
+
+/* --- Optimized Sign In Button --- */
+.btn-login { 
+  background: transparent; 
+  color: var(--primary); 
+  border: 1.5px solid var(--primary); 
+  max-width: 90px;
+}
+
+.btn-login:hover { 
+  background: var(--primary); 
+  color: white !important;       
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(113, 75, 103, 0.15);
+}
+
+/* --- Optimized Get Started Button --- */
+.btn-register { 
+  background: var(--primary); 
+  color: white; 
+  margin-left: 8px;            /* Clear, deliberate spacing between the two buttons */
+  border: 1.5px solid var(--primary); /* Keeps heights perfectly matched */
+}
+
+.btn-register:hover { 
+  background: var(--primary-dark); 
+  border-color: var(--primary-dark);
+  transform: translateY(-1px); 
+  box-shadow: 0 4px 12px rgba(113, 75, 103, 0.15);
+}
+.navbar-user { 
+  display: flex; 
+  align-items: center; 
+  gap: 16px; 
+  list-style: none; 
+}
+
+.navbar-user span { 
+  font-weight: 500; 
+  color: var(--text); 
+  font-size: 14px; 
+}
 /* ─── Hero Section ─── */
 .hero {
-  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-  padding: 100px 24px 120px;
+  /* padding-top 50px-ൽ നിന്ന് 120px ആക്കി ഉയർത്തി */
+  /* padding-bottom 80px എന്നത് അല്പം കൂട്ടി 140px ആക്കി */
+  padding: 120px 24px 140px; 
+  
+  /* ഗ്രേഡിയന്റ് താഴേക്ക് കൂടുതൽ നീളാൻ 90% എന്നത് 95% ആക്കി */
+  background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 95%);
   text-align: center;
   position: relative;
   color: white;
@@ -701,7 +794,7 @@ img { max-width: 100%; display: block; }
 
 /* ─── Stats Section ─── */
 .stats-section {
-  padding: 100px 24px;
+ padding: 40px 24px;/* മുകളിലും താഴെയുമുള്ള സ്പേസ് ബാലൻസ് ചെയ്തു */
   background: linear-gradient(135deg, #F8F9FA 0%, #FFFFFF 100%);
   border-bottom: 1px solid var(--border);
 }
@@ -717,7 +810,7 @@ img { max-width: 100%; display: block; }
 
 .stats-header {
   text-align: center;
-  margin-bottom: 60px;
+  margin-bottom: 40px; /* കാർഡുകളിലേക്കുള്ള ദൂരം ക്രമീകരിച്ചു */
 }
 
 .stats-header h2 {
@@ -739,6 +832,7 @@ img { max-width: 100%; display: block; }
   grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
   gap: 30px;
   text-align: center;
+  margin-bottom: 0 !important; /* അനാവശ്യ സ്പേസ് ഒഴിവാക്കാൻ */
 }
 
 .stat-item {
@@ -780,10 +874,6 @@ img { max-width: 100%; display: block; }
   color: var(--accent);
 }
 
-[data-theme="dark"] .stat-icon {
-  background: linear-gradient(135deg, rgba(1, 126, 132, 0.2) 0%, rgba(1, 126, 132, 0.1) 100%);
-}
-
 .stat-content {
   text-align: left;
   flex: 1;
@@ -794,7 +884,6 @@ img { max-width: 100%; display: block; }
   color: var(--primary);
   margin-bottom: 4px;
   font-weight: 800;
-  letter-spacing: -0.5px;
   display: flex;
   align-items: baseline;
   gap: 4px;
@@ -815,39 +904,16 @@ img { max-width: 100%; display: block; }
 .stat-item p {
   color: var(--text-light);
   font-size: 14px;
-  font-weight: 500;
   margin: 0;
 }
 
 /* Responsive adjustments */
 @media (max-width: 768px) {
   .stats-section {
-    padding: 60px 24px;
+    padding: 40px 24px;
   }
-
-  .stats-header h2 {
-    font-size: 28px;
-  }
-
   .stats-grid {
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 20px;
-  }
-
-  .stat-item {
-    flex-direction: column;
-    text-align: center;
-    padding: 24px 16px;
-    gap: 16px;
-  }
-
-  .stat-content {
-    text-align: center;
-  }
-
-  .stat-item h3 {
-    justify-content: center;
-    font-size: 28px;
   }
 }
 
@@ -908,6 +974,53 @@ img { max-width: 100%; display: block; }
 .trusted-logos { display: flex; justify-content: center; align-items: center; gap: 60px; flex-wrap: wrap; opacity: 0.5; filter: grayscale(1); transition: var(--transition); }
 .trusted-logos:hover { opacity: 1; filter: grayscale(0); }
 .trusted-logos i { font-size: 28px; }
+
+/* ─── Booking Page Wrapper ─── */
+.booking-page-wrapper {
+  display: flex;
+  justify-content: center;
+  padding: 40px 24px;
+  min-height: calc(100vh - 52px);
+}
+
+.booking-container {
+  width: 100%;
+  max-width: 850px;
+}
+
+/* ─── Booking Card ─── */
+.booking-item {
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-left: 6px solid #714B67;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 24px;
+  margin-bottom: 16px;
+  transition: var(--transition);
+}
+
+.booking-item:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.booking-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+@media (max-width: 576px) {
+  .booking-header {
+    flex-direction: column;
+  }
+  .booking-header > div:last-child {
+    text-align: left !important;
+    margin-top: 12px;
+  }
+}
 
 /* ─── Responsive ─── */
 @media (max-width: 992px) {

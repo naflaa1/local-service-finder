@@ -4,11 +4,12 @@
   --accent-rgb: 245, 158, 11;
 }
 
-.bookings-page { 
-  padding: 40px 0 80px; 
-  min-height: 80vh;
-  background: radial-gradient(circle at top right, rgba(var(--primary-rgb), 0.03), transparent),
-              radial-gradient(circle at bottom left, rgba(var(--accent-rgb), 0.03), transparent);
+  .booking-page {
+    position: absolute;
+    left: 0;
+    right: 0;
+    margin: 40px auto;
+    width: 800px; /* Ithu force cheyyum */
 }
 
 .bookings-header {

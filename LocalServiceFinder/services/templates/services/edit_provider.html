@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Provider Profile – LocalServiceFinder{% endblock %}
+
+{% block content %}
+<style>
+  .provider-page-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: calc(100vh - 140px);
+      padding: 40px 20px;
+      box-sizing: border-box;
+      background: #f8f9fa;
+  }
+  .provider-box {
+      width: 100%;
+      max-width: 580px;
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      border-radius: 16px;
+      padding: 36px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+      box-sizing: border-box;
+  }
+  .provider-box h1 {
+      margin: 0 0 24px;
+      font-size: 24px;
+      font-weight: 700;
+      font-family: 'Arial', sans-serif;
+      color: #111827;
+      letter-spacing: -0.3px;
+  }
+
+  .field-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+  }
+  .field-row label {
+      width: 160px;
+      font-size: 14px;
+      font-weight: 500;
+      font-family: 'Arial', sans-serif;
+      color: #374151;
+      white-space: nowrap;
+  }
+
+  .field-row input,
+  .field-row select,
+  .description-row textarea {
+      flex: 1;
+      width: 100%;
+      min-width: 0;
+      padding: 11px 14px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      font-family: 'Arial', sans-serif;
+      color: #111827;
+      background: #ffffff;
+      box-sizing: border-box;
+      transition: all 0.2s ease;
+  }
+
+  .description-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 20px;
+  }
+  .description-row label {
+      font-size: 14px;
+      font-weight: 500;
+      font-family: 'Arial', sans-serif;
+      color: #374151;
+  }
+
+  .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 24px;
+  }
+
+  .checkbox-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary, #714B67);
+      cursor: pointer;
+  }
+
+  .checkbox-row label {
+      font-size: 14px;
+      font-weight: 500;
+      font-family: 'Arial', sans-serif;
+      color: #374151;
+      cursor: pointer;
+  }
+
+  .submit-button {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--primary, #714B67);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--primary, #714B67);
+      font-size: 14px;
+      font-weight: 500;
+      font-family: 'Arial', sans-serif;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      height: 46px;
+  }
+  .submit-button:hover {
+      background: var(--primary, #714B67);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(113, 75, 103, 0.15);
+  }
+
+  .form-error {
+      margin: 12px 0 20px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(220, 53, 69, 0.08);
+      border: 1px solid rgba(220, 53, 69, 0.18);
+      color: #8b1a22;
+      font-weight: 600;
+  }
+</style>
+
+<div class="provider-page-wrapper">
+  <div class="provider-box" data-aos="fade-up">
+    <h1>Edit Provider Profile</h1>
+
+    <form method="POST" action="{% url 'edit_provider' %}">
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="form-error">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <div class="field-row">
+        <label for="category">Service Category</label>
+        {{ form.category }}
+      </div>
+
+      <div class="field-row">
+        <label for="location">Location</label>
+        {{ form.location }}
+      </div>
+
+      <div class="description-row">
+        <label for="description">Description</label>
+        {{ form.description }}
+      </div>
+
+      <div class="field-row">
+        <label for="response_time">Response Time</label>
+        {{ form.response_time }}
+      </div>
+
+      <div class="field-row">
+        <label for="price_per_hour">Price per Hour (₹)</label>
+        {{ form.price_per_hour }}
+      </div>
+
+      <div class="field-row">
+        <label for="contact_number">Contact Number</label>
+        {{ form.contact_number }}
+      </div>
+
+      <div class="checkbox-row">
+        {{ form.availability }}
+        <label for="availability">Available for bookings</label>
+      </div>
+
+      <button type="submit" class="submit-button">Save Changes</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
